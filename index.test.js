@@ -101,6 +101,19 @@ describe("index.html scaffold", () => {
     const values = [...btns].map((b) => b.getAttribute("data-value"));
     expect(values).toEqual(["butt", "round", "square"]);
   });
+
+  it("has a height cutoff slider with correct range and default", () => {
+    const slider = doc.getElementById("height-cutoff-slider");
+    expect(slider).not.toBeNull();
+    expect(slider.getAttribute("min")).toBe("50");
+    expect(slider.getAttribute("max")).toBe("500");
+    expect(slider.getAttribute("value")).toBe("300");
+  });
+
+  it("has a height cutoff value display", () => {
+    const display = doc.getElementById("height-cutoff-value");
+    expect(display).not.toBeNull();
+  });
 });
 
 describe("style.css", () => {

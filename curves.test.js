@@ -563,6 +563,98 @@ describe('renderCurves with gapOffset', () => {
   });
 });
 
+describe('renderCurves with heightCutoff', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('creates a clipPath element in the SVG', () => {
+    renderCurves();
+    const clip = document.querySelector('#height-cutoff-clip');
+    expect(clip).not.toBeNull();
+    expect(clip.tagName.toLowerCase()).toBe('clippath');
+  });
+
+  it('sets clip-path attribute on logo-group', () => {
+    renderCurves();
+    const group = document.getElementById('logo-group');
+    expect(group.getAttribute('clip-path')).toBe('url(#height-cutoff-clip)');
+  });
+
+  it('clipPath rect top is at curveBottom - heightCutoff', () => {
+    renderCurves({ heightCutoff: 200 });
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cy = (800 - 300) / 2 = 250, curveBottom = 250 + 300 = 550
+    // clipTop = 550 - 200 = 350
+    expect(rect.getAttribute('y')).toBe('350');
+  });
+
+  it('default heightCutoff shows full curve (clipTop = cy)', () => {
+    renderCurves();
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 300 = 250
+    expect(rect.getAttribute('y')).toBe('250');
+  });
+
+  it('clipPath rect has full viewBox width', () => {
+    renderCurves();
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    expect(rect.getAttribute('width')).toBe('800');
+  });
+
+  it('clipPath rect height covers curves plus baseline', () => {
+    renderCurves({ heightCutoff: 150, baselineGap: 20, baselineThickness: 4 });
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // height = heightCutoff + baselineGap + baselineThickness = 150 + 20 + 4 = 174
+    expect(rect.getAttribute('height')).toBe('174');
+  });
+
+  it('removes previous clipPath on re-render', () => {
+    renderCurves();
+    renderCurves();
+    const clips = document.querySelectorAll('#height-cutoff-clip');
+    expect(clips).toHaveLength(1);
+  });
+});
+
+describe('initExponentSlider heightCutoff', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('height cutoff slider initial value is 300', () => {
+    initExponentSlider();
+    const display = document.getElementById('height-cutoff-value');
+    expect(display.textContent).toBe('300');
+  });
+
+  it('height cutoff slider updates value display', () => {
+    initExponentSlider();
+    const slider = document.getElementById('height-cutoff-slider');
+    slider.value = '150';
+    slider.dispatchEvent(new win.Event('input'));
+    const display = document.getElementById('height-cutoff-value');
+    expect(display.textContent).toBe('150');
+  });
+
+  it('height cutoff slider changes clipPath rect position', () => {
+    initExponentSlider();
+    const slider = document.getElementById('height-cutoff-slider');
+    slider.value = '200';
+    slider.dispatchEvent(new win.Event('input'));
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 200 = 350
+    expect(rect.getAttribute('y')).toBe('350');
+  });
+});
+
 describe('renderBaseline', () => {
   let doc;
 

@@ -11,6 +11,7 @@ const DEFAULTS = {
   gapOffset: 0,
   baselineThickness: 4,
   lineCap: 'round',
+  heightCutoff: 300,
 };
 
 /**
@@ -70,6 +71,7 @@ export function renderCurves(config = {}) {
     gapOffset = DEFAULTS.gapOffset,
     baselineThickness = DEFAULTS.baselineThickness,
     lineCap = DEFAULTS.lineCap,
+    heightCutoff = DEFAULTS.heightCutoff,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -79,9 +81,27 @@ export function renderCurves(config = {}) {
   // Clear existing curves
   group.innerHTML = '';
 
+  // Remove any previous clipPath
+  const oldClip = svg.querySelector('#height-cutoff-clip');
+  if (oldClip) oldClip.remove();
+
   const viewBox = svg.getAttribute('viewBox').split(' ').map(Number);
   const cx = viewBox[2] / 2; // center x
   const cy = (viewBox[3] - curveHeight) / 2; // center the curve vertically
+
+  // Apply height cutoff via clipPath
+  const curveBottom = cy + curveHeight;
+  const clipTop = curveBottom - heightCutoff;
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+  defs.setAttribute('id', 'height-cutoff-clip');
+  const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  clipRect.setAttribute('x', '0');
+  clipRect.setAttribute('y', String(clipTop));
+  clipRect.setAttribute('width', String(viewBox[2]));
+  clipRect.setAttribute('height', String(heightCutoff + baselineGap + baselineThickness));
+  defs.appendChild(clipRect);
+  svg.appendChild(defs);
+  group.setAttribute('clip-path', 'url(#height-cutoff-clip)');
 
   const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
 
@@ -136,6 +156,8 @@ export function initExponentSlider() {
   const thicknessValueDisplay = document.getElementById('thickness-value');
   const baselineThicknessSlider = document.getElementById('baseline-thickness-slider');
   const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
+  const heightCutoffSlider = document.getElementById('height-cutoff-slider');
+  const heightCutoffValueDisplay = document.getElementById('height-cutoff-value');
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   if (!slider) return;
@@ -162,10 +184,13 @@ export function initExponentSlider() {
     const baselineThickness = baselineThicknessSlider ? parseFloat(baselineThicknessSlider.value) : DEFAULTS.baselineThickness;
     if (baselineThicknessValueDisplay) baselineThicknessValueDisplay.textContent = String(baselineThickness);
 
+    const heightCutoff = heightCutoffSlider ? parseFloat(heightCutoffSlider.value) : DEFAULTS.heightCutoff;
+    if (heightCutoffValueDisplay) heightCutoffValueDisplay.textContent = String(heightCutoff);
+
     const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap });
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff });
   }
 
   slider.addEventListener('input', update);
@@ -184,6 +209,10 @@ export function initExponentSlider() {
 
   if (baselineThicknessSlider) {
     baselineThicknessSlider.addEventListener('input', update);
+  }
+
+  if (heightCutoffSlider) {
+    heightCutoffSlider.addEventListener('input', update);
   }
 
   for (const btn of linecapBtns) {
