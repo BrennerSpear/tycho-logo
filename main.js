@@ -1,14 +1,14 @@
 // Tycho Logo Designer — main entry point
 
 const DEFAULTS = {
-  exponent: 2,
+  exponent: 10,
   curveHeight: 300,
   curveWidth: 200,
   strokeWidth: 4,
   strokeColor: '#ffffff',
   numSamples: 64,
   baselineGap: 20,
-  gapOffset: 0,
+  gapOffset: 8,
   baselineThickness: 4,
   lineCap: 'round',
   heightCutoff: 300,
