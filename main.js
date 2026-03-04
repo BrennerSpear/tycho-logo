@@ -13,6 +13,7 @@ const DEFAULTS = {
   lineCap: 'round',
   heightCutoff: 300,
   widthCutoff: 200,
+  flipped: false,
 };
 
 /**
@@ -74,6 +75,7 @@ export function renderCurves(config = {}) {
     lineCap = DEFAULTS.lineCap,
     heightCutoff = DEFAULTS.heightCutoff,
     widthCutoff = DEFAULTS.widthCutoff,
+    flipped = DEFAULTS.flipped,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -130,6 +132,14 @@ export function renderCurves(config = {}) {
     strokeColor,
     lineCap,
   });
+
+  // Flip vertically: scale(1, -1) around the vertical center of the viewBox
+  if (flipped) {
+    const viewBoxHeight = viewBox[3];
+    group.setAttribute('transform', `translate(0, ${viewBoxHeight}) scale(1, -1)`);
+  } else {
+    group.removeAttribute('transform');
+  }
 }
 
 /** Notable exponent values with labels. */
@@ -165,6 +175,7 @@ export function initExponentSlider() {
   const widthCutoffValueDisplay = document.getElementById('width-cutoff-value');
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
+  const flipToggle = document.getElementById('flip-toggle');
   if (!slider) return;
 
   function update() {
@@ -198,7 +209,9 @@ export function initExponentSlider() {
     const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff });
+    const flipped = flipToggle ? flipToggle.checked : false;
+
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff, flipped });
   }
 
   slider.addEventListener('input', update);
@@ -225,6 +238,10 @@ export function initExponentSlider() {
 
   if (widthCutoffSlider) {
     widthCutoffSlider.addEventListener('input', update);
+  }
+
+  if (flipToggle) {
+    flipToggle.addEventListener('change', update);
   }
 
   for (const btn of linecapBtns) {

@@ -32,11 +32,11 @@ An interactive web app to design the Tycho logo. The logo is an **upside-down T*
 
 - [x] **8. Baseline thickness** — Add an independent slider for the horizontal baseline stroke-width. Range 1–30px, default 4px.
 
-- [ ] **9. Line cap roundness** — Add a control (toggle or slider) for `stroke-linecap` and `stroke-linejoin` on all three elements. Options: `butt` / `round` / `square`. Default: `round`.
+- [x] **9. Line cap roundness** — Add a control (toggle or slider) for `stroke-linecap` and `stroke-linejoin` on all three elements. Options: `butt` / `round` / `square`. Default: `round`.
 
-- [ ] **10. Height cutoff** — Add a slider controlling how tall the curves extend upward (where they stop). This clips or limits the y-range of the curves. Range: 50–500px, default 300px.
+- [x] **10. Height cutoff** — Add a slider controlling how tall the curves extend upward (where they stop). This clips or limits the y-range of the curves. Range: 50–500px, default 300px.
 
-- [ ] **11. Width cutoff** — Add a slider controlling how wide the curves spread at their base (left/right bounds). This limits the x-range. Range: 50–500px, default 200px.
+- [x] **11. Width cutoff** — Add a slider controlling how wide the curves spread at their base (left/right bounds). This limits the x-range. Range: 50–500px, default 200px.
 
 - [ ] **12. Flip upside-down toggle** — Add a toggle/checkbox that flips the entire logo vertically. When flipped: curves point downward, baseline is on top. Use an SVG transform (scale(1, -1) + translate).
 
