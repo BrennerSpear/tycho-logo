@@ -2,3 +2,4 @@ node_modules/
 dist/
 .ralphy/
 package-lock.json
+.vercel
