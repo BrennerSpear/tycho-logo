@@ -13,7 +13,7 @@ const DEFAULTS = {
   lineCap: 'round',
   heightCutoff: 300,
   widthCutoff: 200,
-  flipped: false,
+  flipped: true,
   filled: false,
 };
 
