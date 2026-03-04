@@ -144,3 +144,42 @@ input[type="range"]::-webkit-slider-thumb {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.linecap-options {
+  display: flex;
+  gap: 0;
+}
+
+.linecap-btn {
+  flex: 1;
+  font-size: 11px;
+  padding: 6px 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.linecap-btn:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.linecap-btn:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.linecap-btn:not(:first-child) {
+  border-left: none;
+}
+
+.linecap-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.linecap-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}

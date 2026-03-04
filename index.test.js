@@ -83,6 +83,24 @@ describe("index.html scaffold", () => {
     const display = doc.getElementById("baseline-gap-value");
     expect(display).not.toBeNull();
   });
+  it("has a linecap options group with three buttons", () => {
+    const group = doc.getElementById("linecap-options");
+    expect(group).not.toBeNull();
+    const btns = group.querySelectorAll(".linecap-btn");
+    expect(btns).toHaveLength(3);
+  });
+
+  it("has round as the default active linecap", () => {
+    const active = doc.querySelector(".linecap-btn.active");
+    expect(active).not.toBeNull();
+    expect(active.getAttribute("data-value")).toBe("round");
+  });
+
+  it("linecap buttons have correct data-values", () => {
+    const btns = doc.querySelectorAll(".linecap-btn");
+    const values = [...btns].map((b) => b.getAttribute("data-value"));
+    expect(values).toEqual(["butt", "round", "square"]);
+  });
 });
 
 describe("style.css", () => {

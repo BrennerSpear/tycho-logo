@@ -206,10 +206,32 @@ describe('renderCurves (DOM)', () => {
     expect(baselineY).toBe(570);
   });
 
-  it('baseline has round linecap', () => {
+  it('baseline has round linecap by default', () => {
     renderCurves();
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('stroke-linecap')).toBe('round');
+  });
+
+  it('applies custom lineCap to curves and baseline', () => {
+    renderCurves({ lineCap: 'square' });
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-linecap')).toBe('square');
+      expect(path.getAttribute('stroke-linejoin')).toBe('square');
+    }
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-linecap')).toBe('square');
+  });
+
+  it('uses miter linejoin when lineCap is butt', () => {
+    renderCurves({ lineCap: 'butt' });
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-linecap')).toBe('butt');
+      expect(path.getAttribute('stroke-linejoin')).toBe('miter');
+    }
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-linecap')).toBe('butt');
   });
 
   it('clears baseline on re-render', () => {
@@ -419,6 +441,38 @@ describe('initExponentSlider', () => {
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-width')).toBe('4');
+    }
+  });
+
+  it('linecap button click changes stroke-linecap', () => {
+    initExponentSlider();
+    const buttBtn = document.querySelector('.linecap-btn[data-value="butt"]');
+    buttBtn.click();
+
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-linecap')).toBe('butt');
+    }
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-linecap')).toBe('butt');
+  });
+
+  it('linecap button click toggles active class', () => {
+    initExponentSlider();
+    const squareBtn = document.querySelector('.linecap-btn[data-value="square"]');
+    squareBtn.click();
+
+    expect(squareBtn.classList.contains('active')).toBe(true);
+    const roundBtn = document.querySelector('.linecap-btn[data-value="round"]');
+    expect(roundBtn.classList.contains('active')).toBe(false);
+  });
+
+  it('default linecap is round', () => {
+    initExponentSlider();
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-linecap')).toBe('round');
+      expect(path.getAttribute('stroke-linejoin')).toBe('round');
     }
   });
 

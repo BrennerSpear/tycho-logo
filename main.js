@@ -45,7 +45,7 @@ export function buildCurvePathD(points, cx, cy, side, gapOffset = 0) {
 }
 
 /** Render the horizontal baseline below the curves. */
-export function renderBaseline(group, { x1, x2, y, strokeWidth, strokeColor }) {
+export function renderBaseline(group, { x1, x2, y, strokeWidth, strokeColor, lineCap = 'round' }) {
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
   line.setAttribute('x1', String(x1));
   line.setAttribute('y1', String(y));
@@ -53,7 +53,7 @@ export function renderBaseline(group, { x1, x2, y, strokeWidth, strokeColor }) {
   line.setAttribute('y2', String(y));
   line.setAttribute('stroke', strokeColor);
   line.setAttribute('stroke-width', String(strokeWidth));
-  line.setAttribute('stroke-linecap', 'round');
+  line.setAttribute('stroke-linecap', lineCap);
   group.appendChild(line);
 }
 
@@ -69,6 +69,7 @@ export function renderCurves(config = {}) {
     baselineGap = DEFAULTS.baselineGap,
     gapOffset = DEFAULTS.gapOffset,
     baselineThickness = DEFAULTS.baselineThickness,
+    lineCap = DEFAULTS.lineCap,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -91,8 +92,8 @@ export function renderCurves(config = {}) {
     path.setAttribute('stroke', strokeColor);
     path.setAttribute('stroke-width', String(strokeWidth));
     path.setAttribute('fill', 'none');
-    path.setAttribute('stroke-linecap', 'round');
-    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('stroke-linecap', lineCap);
+    path.setAttribute('stroke-linejoin', lineCap === 'butt' ? 'miter' : lineCap);
     group.appendChild(path);
   }
 
@@ -104,6 +105,7 @@ export function renderCurves(config = {}) {
     y: baselineY,
     strokeWidth: baselineThickness,
     strokeColor,
+    lineCap,
   });
 }
 
@@ -134,6 +136,8 @@ export function initExponentSlider() {
   const thicknessValueDisplay = document.getElementById('thickness-value');
   const baselineThicknessSlider = document.getElementById('baseline-thickness-slider');
   const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
+  const linecapOptions = document.getElementById('linecap-options');
+  const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   if (!slider) return;
 
   function update() {
@@ -158,7 +162,10 @@ export function initExponentSlider() {
     const baselineThickness = baselineThicknessSlider ? parseFloat(baselineThicknessSlider.value) : DEFAULTS.baselineThickness;
     if (baselineThicknessValueDisplay) baselineThicknessValueDisplay.textContent = String(baselineThickness);
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness });
+    const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
+    const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
+
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap });
   }
 
   slider.addEventListener('input', update);
@@ -177,6 +184,14 @@ export function initExponentSlider() {
 
   if (baselineThicknessSlider) {
     baselineThicknessSlider.addEventListener('input', update);
+  }
+
+  for (const btn of linecapBtns) {
+    btn.addEventListener('click', () => {
+      for (const b of linecapBtns) b.classList.remove('active');
+      btn.classList.add('active');
+      update();
+    });
   }
 
   for (const mark of marks) {
