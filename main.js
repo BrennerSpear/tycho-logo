@@ -11,8 +11,7 @@ const DEFAULTS = {
   gapOffset: 8,
   baselineThickness: 4,
   lineCap: 'round',
-  heightCutoff: 500,
-  widthCutoff: 500,
+
   flipped: true,
   filled: true,
 };
@@ -124,8 +123,6 @@ export function renderCurves(config = {}) {
     gapOffset = DEFAULTS.gapOffset,
     baselineThickness = DEFAULTS.baselineThickness,
     lineCap = DEFAULTS.lineCap,
-    heightCutoff = DEFAULTS.heightCutoff,
-    widthCutoff = DEFAULTS.widthCutoff,
     flipped = DEFAULTS.flipped,
     filled = DEFAULTS.filled,
   } = config;
@@ -137,34 +134,12 @@ export function renderCurves(config = {}) {
   // Clear existing curves
   group.innerHTML = '';
 
-  // Remove any previous clipPath
-  const oldClip = svg.querySelector('#height-cutoff-clip');
-  if (oldClip) oldClip.remove();
 
   const viewBox = svg.getAttribute('viewBox').split(' ').map(Number);
   const cx = viewBox[2] / 2; // center x
   const cy = (viewBox[3] - curveHeight) / 2; // center the curve vertically
 
-  // Apply cutoffs via clipPath — anchored to shape's baseline, cuts from top and sides
-  const curveBottom = cy + curveHeight;
-  const baselineBottom = curveBottom + baselineGap + baselineThickness + 10;
-  // Height cutoff: measured up from the baseline (bottom of shape)
-  const clipTop = baselineBottom - heightCutoff;
-  // Width cutoff: measured from center outward
-  const clipLeft = cx - widthCutoff;
-  const clipWidth = widthCutoff * 2;
-  const clipHeight = baselineBottom - clipTop;
 
-  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
-  defs.setAttribute('id', 'height-cutoff-clip');
-  const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  clipRect.setAttribute('x', String(clipLeft));
-  clipRect.setAttribute('y', String(clipTop));
-  clipRect.setAttribute('width', String(clipWidth));
-  clipRect.setAttribute('height', String(clipHeight));
-  defs.appendChild(clipRect);
-  svg.appendChild(defs);
-  group.setAttribute('clip-path', 'url(#height-cutoff-clip)');
 
   // Curve shape uses fixed curveWidth/curveHeight — cutoffs only clip the visible area
   const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
@@ -230,16 +205,10 @@ export function buildExportSVG() {
   if (!svg || !group) return '';
 
   const viewBox = svg.getAttribute('viewBox');
-  const clipPath = svg.querySelector('#height-cutoff-clip');
-
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">`,
   ];
-
-  if (clipPath) {
-    lines.push(`  <defs>${clipPath.outerHTML}</defs>`);
-  }
 
   lines.push(`  ${group.outerHTML}`);
   lines.push('</svg>');
@@ -296,10 +265,7 @@ export function initExponentSlider() {
   const thicknessValueDisplay = document.getElementById('thickness-value');
   const baselineThicknessSlider = document.getElementById('baseline-thickness-slider');
   const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
-  const heightCutoffSlider = document.getElementById('height-cutoff-slider');
-  const heightCutoffValueDisplay = document.getElementById('height-cutoff-value');
-  const widthCutoffSlider = document.getElementById('width-cutoff-slider');
-  const widthCutoffValueDisplay = document.getElementById('width-cutoff-value');
+
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   const colorPicker = document.getElementById('color-picker');
@@ -343,12 +309,6 @@ export function initExponentSlider() {
     const baselineThickness = baselineThicknessSlider ? parseFloat(baselineThicknessSlider.value) : DEFAULTS.baselineThickness;
     if (baselineThicknessValueDisplay) baselineThicknessValueDisplay.textContent = String(baselineThickness);
 
-    const heightCutoff = heightCutoffSlider ? parseFloat(heightCutoffSlider.value) : DEFAULTS.heightCutoff;
-    if (heightCutoffValueDisplay) heightCutoffValueDisplay.textContent = String(heightCutoff);
-
-    const widthCutoff = widthCutoffSlider ? parseFloat(widthCutoffSlider.value) : DEFAULTS.widthCutoff;
-    if (widthCutoffValueDisplay) widthCutoffValueDisplay.textContent = String(widthCutoff);
-
     const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
@@ -356,7 +316,7 @@ export function initExponentSlider() {
     const flipped = flipToggle ? flipToggle.checked : false;
     const filled = fillToggle ? fillToggle.checked : false;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, strokeColor, lineCap, heightCutoff, widthCutoff, flipped, filled });
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, strokeColor, lineCap, flipped, filled });
   }
 
   slider.addEventListener('input', () => update('slider'));
@@ -381,13 +341,7 @@ export function initExponentSlider() {
     baselineThicknessSlider.addEventListener('input', update);
   }
 
-  if (heightCutoffSlider) {
-    heightCutoffSlider.addEventListener('input', update);
-  }
 
-  if (widthCutoffSlider) {
-    widthCutoffSlider.addEventListener('input', update);
-  }
 
   if (colorPicker) {
     colorPicker.addEventListener('input', () => {
@@ -462,8 +416,7 @@ export function initExponentSlider() {
       if (thicknessSlider) thicknessSlider.value = String(DEFAULTS.strokeWidth);
       if (baselineThicknessSlider) baselineThicknessSlider.value = String(DEFAULTS.baselineThickness);
       if (baselineGapSlider) baselineGapSlider.value = String(DEFAULTS.baselineGap);
-      if (heightCutoffSlider) heightCutoffSlider.value = String(DEFAULTS.heightCutoff);
-      if (widthCutoffSlider) widthCutoffSlider.value = String(DEFAULTS.widthCutoff);
+
       if (colorPicker) colorPicker.value = DEFAULTS.strokeColor;
       if (colorHexInput) colorHexInput.value = DEFAULTS.strokeColor;
       if (flipToggle) flipToggle.checked = DEFAULTS.flipped;
