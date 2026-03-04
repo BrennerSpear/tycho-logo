@@ -11,8 +11,8 @@ const DEFAULTS = {
   gapOffset: 8,
   baselineThickness: 4,
   lineCap: 'round',
-  heightCutoff: 300,
-  widthCutoff: 200,
+  heightCutoff: 500,
+  widthCutoff: 500,
   flipped: true,
   filled: true,
 };
