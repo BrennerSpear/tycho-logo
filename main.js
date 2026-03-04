@@ -9,6 +9,7 @@ const DEFAULTS = {
   numSamples: 64,
   baselineGap: 20,
   gapOffset: 0,
+  baselineThickness: 4,
 };
 
 /**
@@ -66,6 +67,7 @@ export function renderCurves(config = {}) {
     numSamples = DEFAULTS.numSamples,
     baselineGap = DEFAULTS.baselineGap,
     gapOffset = DEFAULTS.gapOffset,
+    baselineThickness = DEFAULTS.baselineThickness,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -99,7 +101,7 @@ export function renderCurves(config = {}) {
     x1: cx - curveWidth - gapOffset,
     x2: cx + curveWidth + gapOffset,
     y: baselineY,
-    strokeWidth,
+    strokeWidth: baselineThickness,
     strokeColor,
   });
 }
@@ -129,6 +131,8 @@ export function initExponentSlider() {
   const baselineGapValueDisplay = document.getElementById('baseline-gap-value');
   const thicknessSlider = document.getElementById('thickness-slider');
   const thicknessValueDisplay = document.getElementById('thickness-value');
+  const baselineThicknessSlider = document.getElementById('baseline-thickness-slider');
+  const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
   if (!slider) return;
 
   function update() {
@@ -150,7 +154,10 @@ export function initExponentSlider() {
     const strokeWidth = thicknessSlider ? parseFloat(thicknessSlider.value) : DEFAULTS.strokeWidth;
     if (thicknessValueDisplay) thicknessValueDisplay.textContent = String(strokeWidth);
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth });
+    const baselineThickness = baselineThicknessSlider ? parseFloat(baselineThicknessSlider.value) : DEFAULTS.baselineThickness;
+    if (baselineThicknessValueDisplay) baselineThicknessValueDisplay.textContent = String(baselineThickness);
+
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness });
   }
 
   slider.addEventListener('input', update);
@@ -165,6 +172,10 @@ export function initExponentSlider() {
 
   if (thicknessSlider) {
     thicknessSlider.addEventListener('input', update);
+  }
+
+  if (baselineThicknessSlider) {
+    baselineThicknessSlider.addEventListener('input', update);
   }
 
   for (const mark of marks) {

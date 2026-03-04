@@ -58,6 +58,19 @@ describe("index.html scaffold", () => {
     expect(display).not.toBeNull();
   });
 
+  it("has a baseline thickness slider with correct range and default", () => {
+    const slider = doc.getElementById("baseline-thickness-slider");
+    expect(slider).not.toBeNull();
+    expect(slider.getAttribute("min")).toBe("1");
+    expect(slider.getAttribute("max")).toBe("30");
+    expect(slider.getAttribute("value")).toBe("4");
+  });
+
+  it("has a baseline thickness value display", () => {
+    const display = doc.getElementById("baseline-thickness-value");
+    expect(display).not.toBeNull();
+  });
+
   it("has a baseline gap slider with correct range and default", () => {
     const slider = doc.getElementById("baseline-gap-slider");
     expect(slider).not.toBeNull();

@@ -160,11 +160,17 @@ describe('renderCurves (DOM)', () => {
     expect(lines).toHaveLength(1);
   });
 
-  it('baseline has white stroke matching curve thickness', () => {
-    renderCurves({ strokeWidth: 6 });
+  it('baseline has white stroke with independent thickness', () => {
+    renderCurves({ strokeWidth: 6, baselineThickness: 10 });
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('stroke')).toBe('#ffffff');
-    expect(line.getAttribute('stroke-width')).toBe('6');
+    expect(line.getAttribute('stroke-width')).toBe('10');
+  });
+
+  it('baseline uses default baselineThickness of 4', () => {
+    renderCurves();
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-width')).toBe('4');
   });
 
   it('baseline is horizontal (same y1 and y2)', () => {
@@ -371,7 +377,7 @@ describe('initExponentSlider', () => {
     expect(display.textContent).toBe('4');
   });
 
-  it('thickness slider changes stroke-width of curves and baseline', () => {
+  it('thickness slider changes stroke-width of curves only', () => {
     initExponentSlider();
     const slider = document.getElementById('thickness-slider');
     slider.value = '12';
@@ -382,7 +388,38 @@ describe('initExponentSlider', () => {
       expect(path.getAttribute('stroke-width')).toBe('12');
     }
     const line = document.querySelector('#logo-group line');
-    expect(line.getAttribute('stroke-width')).toBe('12');
+    expect(line.getAttribute('stroke-width')).toBe('4');
+  });
+
+  it('baseline thickness slider updates value display', () => {
+    initExponentSlider();
+    const slider = document.getElementById('baseline-thickness-slider');
+    slider.value = '15';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const display = document.getElementById('baseline-thickness-value');
+    expect(display.textContent).toBe('15');
+  });
+
+  it('baseline thickness slider initial value is 4', () => {
+    initExponentSlider();
+    const display = document.getElementById('baseline-thickness-value');
+    expect(display.textContent).toBe('4');
+  });
+
+  it('baseline thickness slider changes baseline stroke-width independently', () => {
+    initExponentSlider();
+    const slider = document.getElementById('baseline-thickness-slider');
+    slider.value = '20';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-width')).toBe('20');
+
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-width')).toBe('4');
+    }
   });
 
   it('activates the correct mark button', () => {
