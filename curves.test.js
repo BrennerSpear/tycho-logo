@@ -355,6 +355,36 @@ describe('initExponentSlider', () => {
     expect(baselineY).toBe(600);
   });
 
+  it('thickness slider updates value display', () => {
+    initExponentSlider();
+    const slider = document.getElementById('thickness-slider');
+    slider.value = '10';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const display = document.getElementById('thickness-value');
+    expect(display.textContent).toBe('10');
+  });
+
+  it('thickness slider initial value is 4', () => {
+    initExponentSlider();
+    const display = document.getElementById('thickness-value');
+    expect(display.textContent).toBe('4');
+  });
+
+  it('thickness slider changes stroke-width of curves and baseline', () => {
+    initExponentSlider();
+    const slider = document.getElementById('thickness-slider');
+    slider.value = '12';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const paths = document.querySelectorAll('#logo-group path');
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-width')).toBe('12');
+    }
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-width')).toBe('12');
+  });
+
   it('activates the correct mark button', () => {
     initExponentSlider();
     const mark2 = document.querySelector('.slider-mark[data-value="2"]');
