@@ -108,9 +108,9 @@ describe("index.html scaffold", () => {
     expect(toggle.getAttribute("type")).toBe("checkbox");
   });
 
-  it("fill toggle is unchecked by default", () => {
+  it("fill toggle is checked by default", () => {
     const toggle = doc.getElementById("fill-toggle");
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
   it("has an export SVG button", () => {
@@ -126,9 +126,9 @@ describe("index.html scaffold", () => {
     expect(toggle.getAttribute("type")).toBe("checkbox");
   });
 
-  it("flip toggle is unchecked by default", () => {
+  it("flip toggle is checked by default", () => {
     const toggle = doc.getElementById("flip-toggle");
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
   it("has a height cutoff slider with correct range and default", () => {

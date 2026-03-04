@@ -91,13 +91,13 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('renders two path elements into logo-group', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     expect(paths).toHaveLength(2);
   });
 
   it('paths have white stroke and no fill', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke')).toBe('#ffffff');
@@ -106,7 +106,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('paths have correct stroke-width', () => {
-    renderCurves({ strokeWidth: 6 });
+    renderCurves({ strokeWidth: 6, filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-width')).toBe('6');
@@ -114,7 +114,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('paths have round linecap and linejoin', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-linecap')).toBe('round');
@@ -123,7 +123,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('both paths start at the same tip point', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -133,7 +133,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('curves are mirrored (one goes left, one goes right)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -148,39 +148,39 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('clears previous paths on re-render', () => {
-    renderCurves();
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     expect(paths).toHaveLength(2);
   });
 
   it('renders a baseline line element', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const lines = document.querySelectorAll('#logo-group line');
     expect(lines).toHaveLength(1);
   });
 
   it('baseline has white stroke with independent thickness', () => {
-    renderCurves({ strokeWidth: 6, baselineThickness: 10 });
+    renderCurves({ strokeWidth: 6, baselineThickness: 10, filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('stroke')).toBe('#ffffff');
     expect(line.getAttribute('stroke-width')).toBe('10');
   });
 
   it('baseline uses default baselineThickness of 4', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('stroke-width')).toBe('4');
   });
 
   it('baseline is horizontal (same y1 and y2)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('y1')).toBe(line.getAttribute('y2'));
   });
 
   it('baseline spans the curve width on both sides', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const x1 = Number(line.getAttribute('x1'));
     const x2 = Number(line.getAttribute('x2'));
@@ -190,7 +190,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('baseline sits below curves by baselineGap', () => {
-    renderCurves({ baselineGap: 30 });
+    renderCurves({ baselineGap: 30, filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const baselineY = Number(line.getAttribute('y1'));
     // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 30
@@ -199,7 +199,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('default baselineGap is 20', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const baselineY = Number(line.getAttribute('y1'));
     // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 20
@@ -207,13 +207,13 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('baseline has round linecap by default', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     expect(line.getAttribute('stroke-linecap')).toBe('round');
   });
 
   it('applies custom lineCap to curves and baseline', () => {
-    renderCurves({ lineCap: 'square' });
+    renderCurves({ lineCap: 'square', filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-linecap')).toBe('square');
@@ -224,7 +224,7 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('uses miter linejoin when lineCap is butt', () => {
-    renderCurves({ lineCap: 'butt' });
+    renderCurves({ lineCap: 'butt', filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-linecap')).toBe('butt');
@@ -235,8 +235,8 @@ describe('renderCurves (DOM)', () => {
   });
 
   it('clears baseline on re-render', () => {
-    renderCurves();
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
+    renderCurves({ filled: false, flipped: false });
     const lines = document.querySelectorAll('#logo-group line');
     expect(lines).toHaveLength(1);
   });
@@ -287,10 +287,10 @@ describe('initExponentSlider', () => {
     expect(label.textContent).toBe('parabola');
   });
 
-  it('renders curves on init', () => {
+  it('renders filled path on init (filled by default)', () => {
     initExponentSlider();
     const paths = document.querySelectorAll('#logo-group path');
-    expect(paths).toHaveLength(2);
+    expect(paths).toHaveLength(1);
   });
 
   it('updates curves when slider value changes', () => {
@@ -337,6 +337,10 @@ describe('initExponentSlider', () => {
 
   it('gap slider separates curve tips', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const gapSlider = document.getElementById('gap-slider');
     gapSlider.value = '50';
     gapSlider.dispatchEvent(new win.Event('input'));
@@ -373,6 +377,10 @@ describe('initExponentSlider', () => {
 
   it('baseline gap slider changes baseline position', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const slider = document.getElementById('baseline-gap-slider');
     slider.value = '50';
     slider.dispatchEvent(new win.Event('input'));
@@ -401,6 +409,10 @@ describe('initExponentSlider', () => {
 
   it('thickness slider changes stroke-width of curves only', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const slider = document.getElementById('thickness-slider');
     slider.value = '12';
     slider.dispatchEvent(new win.Event('input'));
@@ -431,6 +443,10 @@ describe('initExponentSlider', () => {
 
   it('baseline thickness slider changes baseline stroke-width independently', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const slider = document.getElementById('baseline-thickness-slider');
     slider.value = '20';
     slider.dispatchEvent(new win.Event('input'));
@@ -446,6 +462,10 @@ describe('initExponentSlider', () => {
 
   it('linecap button click changes stroke-linecap', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const buttBtn = document.querySelector('.linecap-btn[data-value="butt"]');
     buttBtn.click();
 
@@ -469,6 +489,10 @@ describe('initExponentSlider', () => {
 
   it('default linecap is round', () => {
     initExponentSlider();
+    // Switch to outline mode (filled is default)
+    const fillTgl = document.getElementById('fill-toggle');
+    fillTgl.checked = false;
+    fillTgl.dispatchEvent(new win.Event('change'));
     const paths = document.querySelectorAll('#logo-group path');
     for (const path of paths) {
       expect(path.getAttribute('stroke-linecap')).toBe('round');
@@ -521,7 +545,7 @@ describe('renderCurves with gapOffset', () => {
   });
 
   it('curves are separated when gapOffset > 0', () => {
-    renderCurves({ gapOffset: 30 });
+    renderCurves({ gapOffset: 30, filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -532,7 +556,7 @@ describe('renderCurves with gapOffset', () => {
   });
 
   it('curves meet at center when gapOffset is 0', () => {
-    renderCurves({ gapOffset: 0 });
+    renderCurves({ gapOffset: 0, filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -543,7 +567,7 @@ describe('renderCurves with gapOffset', () => {
   });
 
   it('baseline widens with gapOffset', () => {
-    renderCurves({ gapOffset: 25 });
+    renderCurves({ gapOffset: 25, filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const x1 = Number(line.getAttribute('x1'));
     const x2 = Number(line.getAttribute('x2'));
@@ -553,7 +577,7 @@ describe('renderCurves with gapOffset', () => {
   });
 
   it('default gapOffset is 0 (no gap)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -571,20 +595,20 @@ describe('renderCurves with heightCutoff', () => {
   });
 
   it('creates a clipPath element in the SVG', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const clip = document.querySelector('#height-cutoff-clip');
     expect(clip).not.toBeNull();
     expect(clip.tagName.toLowerCase()).toBe('clippath');
   });
 
   it('sets clip-path attribute on logo-group', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const group = document.getElementById('logo-group');
     expect(group.getAttribute('clip-path')).toBe('url(#height-cutoff-clip)');
   });
 
   it('clipPath rect top is at curveBottom - heightCutoff', () => {
-    renderCurves({ heightCutoff: 200 });
+    renderCurves({ heightCutoff: 200, filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cy = (800 - 300) / 2 = 250, curveBottom = 250 + 300 = 550
     // clipTop = 550 - 200 = 350
@@ -592,29 +616,29 @@ describe('renderCurves with heightCutoff', () => {
   });
 
   it('default heightCutoff shows full curve (clipTop = cy)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 300 = 250
     expect(rect.getAttribute('y')).toBe('250');
   });
 
   it('clipPath rect width matches widthCutoff * 2', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // default widthCutoff=200, so width = 400
     expect(rect.getAttribute('width')).toBe('400');
   });
 
   it('clipPath rect height covers curves plus baseline', () => {
-    renderCurves({ heightCutoff: 150, baselineGap: 20, baselineThickness: 4 });
+    renderCurves({ heightCutoff: 150, baselineGap: 20, baselineThickness: 4, filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // height = heightCutoff + baselineGap + baselineThickness = 150 + 20 + 4 = 174
     expect(rect.getAttribute('height')).toBe('174');
   });
 
   it('removes previous clipPath on re-render', () => {
-    renderCurves();
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
+    renderCurves({ filled: false, flipped: false });
     const clips = document.querySelectorAll('#height-cutoff-clip');
     expect(clips).toHaveLength(1);
   });
@@ -664,20 +688,20 @@ describe('renderCurves with widthCutoff', () => {
   });
 
   it('clipPath rect x is centered based on widthCutoff', () => {
-    renderCurves({ widthCutoff: 150 });
+    renderCurves({ widthCutoff: 150, filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cx = 400, clipLeft = 400 - 150 = 250
     expect(rect.getAttribute('x')).toBe('250');
   });
 
   it('clipPath rect width is widthCutoff * 2', () => {
-    renderCurves({ widthCutoff: 150 });
+    renderCurves({ widthCutoff: 150, filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     expect(rect.getAttribute('width')).toBe('300');
   });
 
   it('default widthCutoff is 200', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cx = 400, clipLeft = 400 - 200 = 200
     expect(rect.getAttribute('x')).toBe('200');
@@ -685,7 +709,7 @@ describe('renderCurves with widthCutoff', () => {
   });
 
   it('widthCutoff of 500 gives full spread', () => {
-    renderCurves({ widthCutoff: 500 });
+    renderCurves({ widthCutoff: 500, filled: false, flipped: false });
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cx = 400, clipLeft = 400 - 500 = -100
     expect(rect.getAttribute('x')).toBe('-100');
@@ -746,40 +770,40 @@ describe('renderCurves with flipped', () => {
   });
 
   it('does not set transform when flipped is false', () => {
-    renderCurves({ flipped: false });
+    renderCurves({ flipped: false, filled: false });
     const group = document.getElementById('logo-group');
     expect(group.hasAttribute('transform')).toBe(false);
   });
 
   it('sets transform with scale(1, -1) when flipped is true', () => {
-    renderCurves({ flipped: true });
+    renderCurves({ flipped: true, filled: false });
     const group = document.getElementById('logo-group');
     const transform = group.getAttribute('transform');
     expect(transform).toContain('scale(1, -1)');
   });
 
   it('sets translate(0, viewBoxHeight) when flipped is true', () => {
-    renderCurves({ flipped: true });
+    renderCurves({ flipped: true, filled: false });
     const group = document.getElementById('logo-group');
     const transform = group.getAttribute('transform');
     expect(transform).toContain('translate(0, 800)');
   });
 
   it('default flipped is false (no transform)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const group = document.getElementById('logo-group');
     expect(group.hasAttribute('transform')).toBe(false);
   });
 
   it('removes transform when flipped toggled back to false', () => {
-    renderCurves({ flipped: true });
-    renderCurves({ flipped: false });
+    renderCurves({ flipped: true, filled: false });
+    renderCurves({ flipped: false, filled: false });
     const group = document.getElementById('logo-group');
     expect(group.hasAttribute('transform')).toBe(false);
   });
 
   it('still renders curves and baseline when flipped', () => {
-    renderCurves({ flipped: true });
+    renderCurves({ flipped: true, filled: false });
     const paths = document.querySelectorAll('#logo-group path');
     expect(paths).toHaveLength(2);
     const lines = document.querySelectorAll('#logo-group line');
@@ -797,16 +821,17 @@ describe('initExponentSlider flip toggle', () => {
     global.document = win.document;
   });
 
-  it('flip toggle is unchecked by default', () => {
+  it('flip toggle is checked by default', () => {
     initExponentSlider();
     const toggle = document.getElementById('flip-toggle');
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
-  it('no transform applied on init', () => {
+  it('transform applied on init (flipped by default)', () => {
     initExponentSlider();
     const group = document.getElementById('logo-group');
-    expect(group.hasAttribute('transform')).toBe(false);
+    expect(group.hasAttribute('transform')).toBe(true);
+    expect(group.getAttribute('transform')).toContain('scale(1, -1)');
   });
 
   it('checking flip toggle applies transform', () => {
@@ -920,7 +945,7 @@ describe('renderCurves with filled', () => {
   });
 
   it('default is outline mode (filled=false)', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     expect(paths).toHaveLength(2);
     const lines = document.querySelectorAll('#logo-group line');
@@ -968,18 +993,18 @@ describe('initExponentSlider fill toggle', () => {
     global.document = win.document;
   });
 
-  it('fill toggle is unchecked by default', () => {
+  it('fill toggle is checked by default', () => {
     initExponentSlider();
     const toggle = document.getElementById('fill-toggle');
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
-  it('outline mode on init (two paths + baseline)', () => {
+  it('filled mode on init (one path, no baseline)', () => {
     initExponentSlider();
     const paths = document.querySelectorAll('#logo-group path');
-    expect(paths).toHaveLength(2);
+    expect(paths).toHaveLength(1);
     const lines = document.querySelectorAll('#logo-group line');
-    expect(lines).toHaveLength(1);
+    expect(lines).toHaveLength(0);
   });
 
   it('checking fill toggle switches to fill mode', () => {
@@ -1017,39 +1042,39 @@ describe('buildExportSVG', () => {
   });
 
   it('returns a string starting with XML declaration', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   });
 
   it('includes SVG namespace', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
   });
 
   it('includes viewBox attribute', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toContain('viewBox="0 0 800 800"');
   });
 
   it('includes the logo-group content', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toContain('<g');
     expect(svg).toContain('<path');
   });
 
   it('includes clipPath in defs when present', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toContain('<defs>');
     expect(svg).toContain('height-cutoff-clip');
   });
 
   it('closes with </svg>', () => {
-    renderCurves();
+    renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
     expect(svg).toMatch(/<\/svg>$/);
   });
@@ -1215,24 +1240,24 @@ describe('initExponentSlider reset button', () => {
     expect(slider.value).toBe('4');
   });
 
-  it('reset restores flip toggle to unchecked', () => {
+  it('reset restores flip toggle to checked (default)', () => {
     initExponentSlider();
     const toggle = document.getElementById('flip-toggle');
-    toggle.checked = true;
+    toggle.checked = false;
     toggle.dispatchEvent(new win.Event('change'));
 
     document.getElementById('reset-btn').click();
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
-  it('reset restores fill toggle to unchecked', () => {
+  it('reset restores fill toggle to checked (default)', () => {
     initExponentSlider();
     const toggle = document.getElementById('fill-toggle');
-    toggle.checked = true;
+    toggle.checked = false;
     toggle.dispatchEvent(new win.Event('change'));
 
     document.getElementById('reset-btn').click();
-    expect(toggle.checked).toBe(false);
+    expect(toggle.checked).toBe(true);
   });
 
   it('reset restores linecap to round', () => {

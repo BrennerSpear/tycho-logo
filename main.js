@@ -295,6 +295,8 @@ export function initExponentSlider() {
   const widthCutoffValueDisplay = document.getElementById('width-cutoff-value');
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
+  const colorPicker = document.getElementById('color-picker');
+  const colorHexInput = document.getElementById('color-hex-input');
   const flipToggle = document.getElementById('flip-toggle');
   const fillToggle = document.getElementById('fill-toggle');
   const exportBtn = document.getElementById('export-svg-btn');
@@ -343,10 +345,11 @@ export function initExponentSlider() {
     const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
+    const strokeColor = colorPicker ? colorPicker.value : DEFAULTS.strokeColor;
     const flipped = flipToggle ? flipToggle.checked : false;
     const filled = fillToggle ? fillToggle.checked : false;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff, flipped, filled });
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, strokeColor, lineCap, heightCutoff, widthCutoff, flipped, filled });
   }
 
   slider.addEventListener('input', () => update('slider'));
@@ -377,6 +380,24 @@ export function initExponentSlider() {
 
   if (widthCutoffSlider) {
     widthCutoffSlider.addEventListener('input', update);
+  }
+
+  if (colorPicker) {
+    colorPicker.addEventListener('input', () => {
+      if (colorHexInput) colorHexInput.value = colorPicker.value;
+      update();
+    });
+  }
+
+  if (colorHexInput) {
+    colorHexInput.addEventListener('input', () => {
+      let val = colorHexInput.value.trim();
+      if (!val.startsWith('#')) val = '#' + val;
+      if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+        if (colorPicker) colorPicker.value = val;
+        update();
+      }
+    });
   }
 
   if (flipToggle) {
@@ -436,6 +457,8 @@ export function initExponentSlider() {
       if (baselineGapSlider) baselineGapSlider.value = String(DEFAULTS.baselineGap);
       if (heightCutoffSlider) heightCutoffSlider.value = String(DEFAULTS.heightCutoff);
       if (widthCutoffSlider) widthCutoffSlider.value = String(DEFAULTS.widthCutoff);
+      if (colorPicker) colorPicker.value = DEFAULTS.strokeColor;
+      if (colorHexInput) colorHexInput.value = DEFAULTS.strokeColor;
       if (flipToggle) flipToggle.checked = DEFAULTS.flipped;
       if (fillToggle) fillToggle.checked = DEFAULTS.filled;
 
