@@ -143,13 +143,25 @@ export function renderCurves(config = {}) {
 
   const viewBox = svg.getAttribute('viewBox').split(' ').map(Number);
   const cx = viewBox[2] / 2; // center x
-  const cy = (viewBox[3] - heightCutoff) / 2; // center the curve vertically
+  const cy = (viewBox[3] - curveHeight) / 2; // center the curve vertically
 
-  // Remove any previous clipPath (no longer needed — cutoffs control curve dimensions directly)
-  group.removeAttribute('clip-path');
+  // Apply cutoffs via clipPath — clips visible area without changing curve shape
+  const curveBottom = cy + curveHeight;
+  const clipTop = curveBottom - heightCutoff;
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+  defs.setAttribute('id', 'height-cutoff-clip');
+  const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  const clipLeft = cx - widthCutoff;
+  clipRect.setAttribute('x', String(clipLeft));
+  clipRect.setAttribute('y', String(clipTop));
+  clipRect.setAttribute('width', String(widthCutoff * 2));
+  clipRect.setAttribute('height', String(heightCutoff + baselineGap + baselineThickness + 10));
+  defs.appendChild(clipRect);
+  svg.appendChild(defs);
+  group.setAttribute('clip-path', 'url(#height-cutoff-clip)');
 
-  // Cutoffs directly control curve dimensions
-  const points = samplePowerLawCurve(exponent, widthCutoff, heightCutoff, numSamples);
+  // Curve shape uses fixed curveWidth/curveHeight — cutoffs only clip the visible area
+  const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
 
   if (filled) {
     const d = buildFilledPathD(points, cx, cy, gapOffset, baselineGap);
@@ -172,10 +184,10 @@ export function renderCurves(config = {}) {
     }
 
     // Render horizontal baseline below the curves
-    const baselineY = cy + heightCutoff + baselineGap;
+    const baselineY = cy + curveHeight + baselineGap;
     renderBaseline(group, {
-      x1: cx - widthCutoff - gapOffset,
-      x2: cx + widthCutoff + gapOffset,
+      x1: cx - curveWidth - gapOffset,
+      x2: cx + curveWidth + gapOffset,
       y: baselineY,
       strokeWidth: baselineThickness,
       strokeColor,
