@@ -266,8 +266,7 @@ export function initExponentSlider() {
   const baselineThicknessSlider = document.getElementById('baseline-thickness-slider');
   const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
 
-  const linecapOptions = document.getElementById('linecap-options');
-  const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
+
   const colorPicker = document.getElementById('color-picker');
   const colorHexInput = document.getElementById('color-hex-input');
   const flipToggle = document.getElementById('flip-toggle');
@@ -309,8 +308,7 @@ export function initExponentSlider() {
     const baselineThickness = baselineThicknessSlider ? parseFloat(baselineThicknessSlider.value) : DEFAULTS.baselineThickness;
     if (baselineThicknessValueDisplay) baselineThicknessValueDisplay.textContent = String(baselineThickness);
 
-    const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
-    const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
+    const lineCap = DEFAULTS.lineCap;
 
     const strokeColor = colorPicker ? colorPicker.value : DEFAULTS.strokeColor;
     const flipped = flipToggle ? flipToggle.checked : false;
@@ -369,13 +367,6 @@ export function initExponentSlider() {
     fillToggle.addEventListener('change', update);
   }
 
-  for (const btn of linecapBtns) {
-    btn.addEventListener('click', () => {
-      for (const b of linecapBtns) b.classList.remove('active');
-      btn.classList.add('active');
-      update();
-    });
-  }
 
   for (const mark of marks) {
     mark.addEventListener('click', () => {
@@ -422,10 +413,6 @@ export function initExponentSlider() {
       if (flipToggle) flipToggle.checked = DEFAULTS.flipped;
       if (fillToggle) fillToggle.checked = DEFAULTS.filled;
 
-      // Reset linecap to default
-      for (const b of linecapBtns) {
-        b.classList.toggle('active', b.dataset.value === DEFAULTS.lineCap);
-      }
 
       // Clear preset active state
       for (const b of presetBtns) b.classList.remove('active');
