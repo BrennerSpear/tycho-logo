@@ -1,0 +1,64 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { readFileSync } from "fs";
+import { JSDOM } from "jsdom";
+
+const html = readFileSync("index.html", "utf-8");
+
+describe("index.html scaffold", () => {
+  let doc;
+
+  beforeEach(() => {
+    const dom = new JSDOM(html);
+    doc = dom.window.document;
+  });
+
+  it("has a centered SVG canvas with 800x800 viewBox", () => {
+    const svg = doc.getElementById("logo-canvas");
+    expect(svg).not.toBeNull();
+    expect(svg.getAttribute("viewBox")).toBe("0 0 800 800");
+  });
+
+  it("has a controls sidebar", () => {
+    const controls = doc.querySelector(".controls");
+    expect(controls).not.toBeNull();
+    expect(controls.tagName.toLowerCase()).toBe("aside");
+  });
+
+  it("has a canvas area wrapper", () => {
+    const canvasArea = doc.querySelector(".canvas-area");
+    expect(canvasArea).not.toBeNull();
+  });
+
+  it("has a logo-group g element inside the SVG", () => {
+    const group = doc.getElementById("logo-group");
+    expect(group).not.toBeNull();
+  });
+
+  it("loads style.css", () => {
+    const link = doc.querySelector('link[rel="stylesheet"]');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute("href")).toBe("/style.css");
+  });
+
+  it("loads main.js as module", () => {
+    const script = doc.querySelector('script[type="module"]');
+    expect(script).not.toBeNull();
+    expect(script.getAttribute("src")).toBe("/main.js");
+  });
+});
+
+describe("style.css", () => {
+  const css = readFileSync("style.css", "utf-8");
+
+  it("sets dark background color", () => {
+    expect(css).toContain("#0a0a0a");
+  });
+
+  it("uses flexbox layout for .app", () => {
+    expect(css).toContain("display: flex");
+  });
+
+  it("defines controls sidebar width", () => {
+    expect(css).toMatch(/\.controls\s*\{[^}]*width:\s*280px/s);
+  });
+});
