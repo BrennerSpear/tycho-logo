@@ -16,12 +16,6 @@ const DEFAULTS = {
   filled: true,
 };
 
-export const PRESETS = {
-  'Golden Ratio': { exponent: 1.618 },
-  'Euler': { exponent: 2.718 },
-  'Sharp': { exponent: 4 },
-  'Soft': { exponent: 1.2 },
-};
 
 /**
  * Sample points along a concave (inward-bowing) power-law curve.
@@ -231,24 +225,6 @@ export function downloadSVG() {
 }
 
 /** Animate a slider from its current value to a target value over duration ms. */
-export function animateSlider(slider, target, duration, onUpdate) {
-  const start = parseFloat(slider.value);
-  const delta = target - start;
-  if (Math.abs(delta) < 0.001) return;
-  const startTime = performance.now();
-
-  function tick(now) {
-    const elapsed = now - startTime;
-    const t = Math.min(elapsed / duration, 1);
-    // ease-out cubic
-    const eased = 1 - Math.pow(1 - t, 3);
-    slider.value = String(start + delta * eased);
-    onUpdate();
-    if (t < 1) requestAnimationFrame(tick);
-  }
-
-  requestAnimationFrame(tick);
-}
 
 /** Initialize the exponent slider and wire it to renderCurves. */
 export function initExponentSlider() {
@@ -256,7 +232,7 @@ export function initExponentSlider() {
   const numberInput = document.getElementById('exponent-input');
   const labelDisplay = document.getElementById('exponent-label');
   const equationDisplay = document.getElementById('equation-display');
-  const marks = document.querySelectorAll('.slider-mark');
+
   const gapSlider = document.getElementById('gap-slider');
   const gapValueDisplay = document.getElementById('gap-value');
   const baselineGapSlider = document.getElementById('baseline-gap-slider');
@@ -289,11 +265,6 @@ export function initExponentSlider() {
     if (equationDisplay) {
       const nStr = Number.isInteger(n) ? String(n) : n.toFixed(2);
       equationDisplay.innerHTML = `y = H × (1 − (1 − x/W)<sup>${nStr}</sup>)`;
-    }
-
-    for (const mark of marks) {
-      const markVal = parseFloat(mark.dataset.value);
-      mark.classList.toggle('active', Math.abs(markVal - n) < 0.005);
     }
 
     const gapOffset = gapSlider ? parseFloat(gapSlider.value) : 0;
@@ -368,33 +339,8 @@ export function initExponentSlider() {
   }
 
 
-  for (const mark of marks) {
-    mark.addEventListener('click', () => {
-      slider.value = mark.dataset.value;
-      update();
-    });
-  }
-
   if (exportBtn) {
     exportBtn.addEventListener('click', downloadSVG);
-  }
-
-  // Preset buttons
-  const presetBtns = document.querySelectorAll('.preset-btn');
-  for (const btn of presetBtns) {
-    btn.addEventListener('click', () => {
-      const presetName = btn.dataset.preset;
-      const preset = PRESETS[presetName];
-      if (!preset) return;
-
-      // Update active state
-      for (const b of presetBtns) b.classList.remove('active');
-      btn.classList.add('active');
-
-      if (preset.exponent !== undefined) {
-        animateSlider(slider, preset.exponent, 300, update);
-      }
-    });
   }
 
   // Reset button
@@ -414,8 +360,6 @@ export function initExponentSlider() {
       if (fillToggle) fillToggle.checked = DEFAULTS.filled;
 
 
-      // Clear preset active state
-      for (const b of presetBtns) b.classList.remove('active');
 
       update();
     });
