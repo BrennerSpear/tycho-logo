@@ -7,6 +7,7 @@ const DEFAULTS = {
   strokeWidth: 4,
   strokeColor: '#ffffff',
   numSamples: 64,
+  baselineGap: 20,
 };
 
 /**
@@ -39,6 +40,19 @@ export function buildCurvePathD(points, cx, cy, side) {
   return parts.join(' ');
 }
 
+/** Render the horizontal baseline below the curves. */
+export function renderBaseline(group, { x1, x2, y, strokeWidth, strokeColor }) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', String(x1));
+  line.setAttribute('y1', String(y));
+  line.setAttribute('x2', String(x2));
+  line.setAttribute('y2', String(y));
+  line.setAttribute('stroke', strokeColor);
+  line.setAttribute('stroke-width', String(strokeWidth));
+  line.setAttribute('stroke-linecap', 'round');
+  group.appendChild(line);
+}
+
 /** Render both mirrored power-law curves into the SVG logo group. */
 export function renderCurves(config = {}) {
   const {
@@ -48,6 +62,7 @@ export function renderCurves(config = {}) {
     strokeWidth = DEFAULTS.strokeWidth,
     strokeColor = DEFAULTS.strokeColor,
     numSamples = DEFAULTS.numSamples,
+    baselineGap = DEFAULTS.baselineGap,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -74,6 +89,16 @@ export function renderCurves(config = {}) {
     path.setAttribute('stroke-linejoin', 'round');
     group.appendChild(path);
   }
+
+  // Render horizontal baseline below the curves
+  const baselineY = cy + curveHeight + baselineGap;
+  renderBaseline(group, {
+    x1: cx - curveWidth,
+    x2: cx + curveWidth,
+    y: baselineY,
+    strokeWidth,
+    strokeColor,
+  });
 }
 
 // Initialize on DOM ready

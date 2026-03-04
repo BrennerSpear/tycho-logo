@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, renderCurves } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, renderCurves, renderBaseline } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -152,5 +152,87 @@ describe('renderCurves (DOM)', () => {
     renderCurves();
     const paths = document.querySelectorAll('#logo-group path');
     expect(paths).toHaveLength(2);
+  });
+
+  it('renders a baseline line element', () => {
+    renderCurves();
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+
+  it('baseline has white stroke matching curve thickness', () => {
+    renderCurves({ strokeWidth: 6 });
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke')).toBe('#ffffff');
+    expect(line.getAttribute('stroke-width')).toBe('6');
+  });
+
+  it('baseline is horizontal (same y1 and y2)', () => {
+    renderCurves();
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('y1')).toBe(line.getAttribute('y2'));
+  });
+
+  it('baseline spans the curve width on both sides', () => {
+    renderCurves();
+    const line = document.querySelector('#logo-group line');
+    const x1 = Number(line.getAttribute('x1'));
+    const x2 = Number(line.getAttribute('x2'));
+    // centered at 400, curveWidth=200: x1=200, x2=600
+    expect(x1).toBe(200);
+    expect(x2).toBe(600);
+  });
+
+  it('baseline sits below curves by baselineGap', () => {
+    renderCurves({ baselineGap: 30 });
+    const line = document.querySelector('#logo-group line');
+    const baselineY = Number(line.getAttribute('y1'));
+    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 30
+    // baselineY = 250 + 300 + 30 = 580
+    expect(baselineY).toBe(580);
+  });
+
+  it('default baselineGap is 20', () => {
+    renderCurves();
+    const line = document.querySelector('#logo-group line');
+    const baselineY = Number(line.getAttribute('y1'));
+    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 20
+    expect(baselineY).toBe(570);
+  });
+
+  it('baseline has round linecap', () => {
+    renderCurves();
+    const line = document.querySelector('#logo-group line');
+    expect(line.getAttribute('stroke-linecap')).toBe('round');
+  });
+
+  it('clears baseline on re-render', () => {
+    renderCurves();
+    renderCurves();
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+});
+
+describe('renderBaseline', () => {
+  let doc;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('creates a line element with correct attributes', () => {
+    const group = document.getElementById('logo-group');
+    renderBaseline(group, { x1: 100, x2: 500, y: 400, strokeWidth: 4, strokeColor: '#ff0000' });
+    const line = group.querySelector('line');
+    expect(line).not.toBeNull();
+    expect(line.getAttribute('x1')).toBe('100');
+    expect(line.getAttribute('x2')).toBe('500');
+    expect(line.getAttribute('y1')).toBe('400');
+    expect(line.getAttribute('y2')).toBe('400');
+    expect(line.getAttribute('stroke')).toBe('#ff0000');
+    expect(line.getAttribute('stroke-width')).toBe('4');
   });
 });
