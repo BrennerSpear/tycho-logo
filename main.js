@@ -1,2 +1,84 @@
 // Tycho Logo Designer — main entry point
-// Logic will be added in subsequent tasks
+
+const DEFAULTS = {
+  exponent: 2,
+  curveHeight: 300,
+  curveWidth: 200,
+  strokeWidth: 4,
+  strokeColor: '#ffffff',
+  numSamples: 64,
+};
+
+/**
+ * Sample points along a power-law curve y = t^n,
+ * mapped to SVG coordinates.
+ * Returns array of {x, y} for the right-side curve.
+ */
+export function samplePowerLawCurve(n, width, height, numSamples) {
+  const points = [];
+  for (let i = 0; i <= numSamples; i++) {
+    const t = i / numSamples;
+    const x = t * width;
+    const y = Math.pow(t, n) * height;
+    points.push({ x, y });
+  }
+  return points;
+}
+
+/**
+ * Convert sampled points into an SVG path `d` attribute string.
+ * Positions relative to a center point (cx, cy) which is the tip.
+ * side: 1 for right curve, -1 for left curve (mirrored).
+ */
+export function buildCurvePathD(points, cx, cy, side) {
+  if (points.length === 0) return '';
+  const parts = [`M ${cx + side * points[0].x} ${cy + points[0].y}`];
+  for (let i = 1; i < points.length; i++) {
+    parts.push(`L ${cx + side * points[i].x} ${cy + points[i].y}`);
+  }
+  return parts.join(' ');
+}
+
+/** Render both mirrored power-law curves into the SVG logo group. */
+export function renderCurves(config = {}) {
+  const {
+    exponent = DEFAULTS.exponent,
+    curveHeight = DEFAULTS.curveHeight,
+    curveWidth = DEFAULTS.curveWidth,
+    strokeWidth = DEFAULTS.strokeWidth,
+    strokeColor = DEFAULTS.strokeColor,
+    numSamples = DEFAULTS.numSamples,
+  } = config;
+
+  const svg = document.getElementById('logo-canvas');
+  const group = document.getElementById('logo-group');
+  if (!svg || !group) return;
+
+  // Clear existing curves
+  group.innerHTML = '';
+
+  const viewBox = svg.getAttribute('viewBox').split(' ').map(Number);
+  const cx = viewBox[2] / 2; // center x
+  const cy = (viewBox[3] - curveHeight) / 2; // center the curve vertically
+
+  const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
+
+  for (const side of [1, -1]) {
+    const d = buildCurvePathD(points, cx, cy, side);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', strokeColor);
+    path.setAttribute('stroke-width', String(strokeWidth));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    group.appendChild(path);
+  }
+}
+
+// Initialize on DOM ready
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCurves();
+  });
+}
