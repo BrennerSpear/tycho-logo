@@ -738,6 +738,100 @@ describe('initExponentSlider widthCutoff', () => {
   });
 });
 
+describe('renderCurves with flipped', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('does not set transform when flipped is false', () => {
+    renderCurves({ flipped: false });
+    const group = document.getElementById('logo-group');
+    expect(group.hasAttribute('transform')).toBe(false);
+  });
+
+  it('sets transform with scale(1, -1) when flipped is true', () => {
+    renderCurves({ flipped: true });
+    const group = document.getElementById('logo-group');
+    const transform = group.getAttribute('transform');
+    expect(transform).toContain('scale(1, -1)');
+  });
+
+  it('sets translate(0, viewBoxHeight) when flipped is true', () => {
+    renderCurves({ flipped: true });
+    const group = document.getElementById('logo-group');
+    const transform = group.getAttribute('transform');
+    expect(transform).toContain('translate(0, 800)');
+  });
+
+  it('default flipped is false (no transform)', () => {
+    renderCurves();
+    const group = document.getElementById('logo-group');
+    expect(group.hasAttribute('transform')).toBe(false);
+  });
+
+  it('removes transform when flipped toggled back to false', () => {
+    renderCurves({ flipped: true });
+    renderCurves({ flipped: false });
+    const group = document.getElementById('logo-group');
+    expect(group.hasAttribute('transform')).toBe(false);
+  });
+
+  it('still renders curves and baseline when flipped', () => {
+    renderCurves({ flipped: true });
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+});
+
+describe('initExponentSlider flip toggle', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('flip toggle is unchecked by default', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('flip-toggle');
+    expect(toggle.checked).toBe(false);
+  });
+
+  it('no transform applied on init', () => {
+    initExponentSlider();
+    const group = document.getElementById('logo-group');
+    expect(group.hasAttribute('transform')).toBe(false);
+  });
+
+  it('checking flip toggle applies transform', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('flip-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+    const group = document.getElementById('logo-group');
+    const transform = group.getAttribute('transform');
+    expect(transform).toContain('scale(1, -1)');
+    expect(transform).toContain('translate(0, 800)');
+  });
+
+  it('unchecking flip toggle removes transform', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('flip-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+    toggle.checked = false;
+    toggle.dispatchEvent(new win.Event('change'));
+    const group = document.getElementById('logo-group');
+    expect(group.hasAttribute('transform')).toBe(false);
+  });
+});
+
 describe('renderBaseline', () => {
   let doc;
 
