@@ -277,8 +277,9 @@ export function animateSlider(slider, target, duration, onUpdate) {
 /** Initialize the exponent slider and wire it to renderCurves. */
 export function initExponentSlider() {
   const slider = document.getElementById('exponent-slider');
-  const valueDisplay = document.getElementById('exponent-value');
+  const numberInput = document.getElementById('exponent-input');
   const labelDisplay = document.getElementById('exponent-label');
+  const equationDisplay = document.getElementById('equation-display');
   const marks = document.querySelectorAll('.slider-mark');
   const gapSlider = document.getElementById('gap-slider');
   const gapValueDisplay = document.getElementById('gap-value');
@@ -299,10 +300,22 @@ export function initExponentSlider() {
   const exportBtn = document.getElementById('export-svg-btn');
   if (!slider) return;
 
-  function update() {
-    const n = parseFloat(slider.value);
-    if (valueDisplay) valueDisplay.textContent = n.toFixed(2);
+  function update(source) {
+    let n;
+    if (source === 'input') {
+      n = parseFloat(numberInput.value);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 50) n = 50;
+      slider.value = String(n);
+    } else {
+      n = parseFloat(slider.value);
+      if (numberInput) numberInput.value = n.toFixed(2);
+    }
     if (labelDisplay) labelDisplay.textContent = getExponentLabel(n);
+    if (equationDisplay) {
+      const nStr = Number.isInteger(n) ? String(n) : n.toFixed(2);
+      equationDisplay.innerHTML = `y = H × (1 − (1 − x/W)<sup>${nStr}</sup>)`;
+    }
 
     for (const mark of marks) {
       const markVal = parseFloat(mark.dataset.value);
@@ -336,7 +349,11 @@ export function initExponentSlider() {
     renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff, flipped, filled });
   }
 
-  slider.addEventListener('input', update);
+  slider.addEventListener('input', () => update('slider'));
+
+  if (numberInput) {
+    numberInput.addEventListener('input', () => update('input'));
+  }
 
   if (gapSlider) {
     gapSlider.addEventListener('input', update);
@@ -412,6 +429,7 @@ export function initExponentSlider() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       slider.value = String(DEFAULTS.exponent);
+      if (numberInput) numberInput.value = String(DEFAULTS.exponent);
       if (gapSlider) gapSlider.value = String(DEFAULTS.gapOffset);
       if (thicknessSlider) thicknessSlider.value = String(DEFAULTS.strokeWidth);
       if (baselineThicknessSlider) baselineThicknessSlider.value = String(DEFAULTS.baselineThickness);

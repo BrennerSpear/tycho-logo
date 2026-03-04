@@ -36,8 +36,19 @@
             value="2"
           />
           <div class="slider-info">
-            <span id="exponent-value" class="slider-value">2.00</span>
+            <input
+              type="number"
+              id="exponent-input"
+              class="slider-number-input"
+              min="1"
+              max="50"
+              step="0.01"
+              value="2"
+            />
             <span id="exponent-label" class="slider-label">parabola</span>
+          </div>
+          <div class="equation-display" id="equation-display">
+            y = H × (1 − (1 − x/W)<sup>2</sup>)
           </div>
           <div class="slider-marks">
             <button type="button" class="slider-mark" data-value="1.618">φ</button>

@@ -277,8 +277,8 @@ describe('initExponentSlider', () => {
 
   it('sets initial value display to 2.00', () => {
     initExponentSlider();
-    const display = document.getElementById('exponent-value');
-    expect(display.textContent).toBe('2.00');
+    const display = document.getElementById('exponent-input');
+    expect(display.value).toBe('2.00');
   });
 
   it('sets initial label to parabola', () => {
@@ -299,8 +299,8 @@ describe('initExponentSlider', () => {
     slider.value = '3';
     slider.dispatchEvent(new win.Event('input'));
 
-    const display = document.getElementById('exponent-value');
-    expect(display.textContent).toBe('3.00');
+    const display = document.getElementById('exponent-input');
+    expect(display.value).toBe('3.00');
   });
 
   it('updates label to empty for non-notable values', () => {
@@ -1268,8 +1268,8 @@ describe('initExponentSlider reset button', () => {
 
     document.getElementById('reset-btn').click();
 
-    const display = document.getElementById('exponent-value');
-    expect(display.textContent).toBe('2.00');
+    const display = document.getElementById('exponent-input');
+    expect(parseFloat(display.value)).toBeCloseTo(2);
     const label = document.getElementById('exponent-label');
     expect(label.textContent).toBe('parabola');
   });
