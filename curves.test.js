@@ -598,10 +598,11 @@ describe('renderCurves with heightCutoff', () => {
     expect(rect.getAttribute('y')).toBe('250');
   });
 
-  it('clipPath rect has full viewBox width', () => {
+  it('clipPath rect width matches widthCutoff * 2', () => {
     renderCurves();
     const rect = document.querySelector('#height-cutoff-clip rect');
-    expect(rect.getAttribute('width')).toBe('800');
+    // default widthCutoff=200, so width = 400
+    expect(rect.getAttribute('width')).toBe('400');
   });
 
   it('clipPath rect height covers curves plus baseline', () => {
@@ -652,6 +653,88 @@ describe('initExponentSlider heightCutoff', () => {
     const rect = document.querySelector('#height-cutoff-clip rect');
     // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 200 = 350
     expect(rect.getAttribute('y')).toBe('350');
+  });
+});
+
+describe('renderCurves with widthCutoff', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('clipPath rect x is centered based on widthCutoff', () => {
+    renderCurves({ widthCutoff: 150 });
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cx = 400, clipLeft = 400 - 150 = 250
+    expect(rect.getAttribute('x')).toBe('250');
+  });
+
+  it('clipPath rect width is widthCutoff * 2', () => {
+    renderCurves({ widthCutoff: 150 });
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    expect(rect.getAttribute('width')).toBe('300');
+  });
+
+  it('default widthCutoff is 200', () => {
+    renderCurves();
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cx = 400, clipLeft = 400 - 200 = 200
+    expect(rect.getAttribute('x')).toBe('200');
+    expect(rect.getAttribute('width')).toBe('400');
+  });
+
+  it('widthCutoff of 500 gives full spread', () => {
+    renderCurves({ widthCutoff: 500 });
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cx = 400, clipLeft = 400 - 500 = -100
+    expect(rect.getAttribute('x')).toBe('-100');
+    expect(rect.getAttribute('width')).toBe('1000');
+  });
+});
+
+describe('initExponentSlider widthCutoff', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('width cutoff slider initial value is 200', () => {
+    initExponentSlider();
+    const display = document.getElementById('width-cutoff-value');
+    expect(display.textContent).toBe('200');
+  });
+
+  it('width cutoff slider updates value display', () => {
+    initExponentSlider();
+    const slider = document.getElementById('width-cutoff-slider');
+    slider.value = '100';
+    slider.dispatchEvent(new win.Event('input'));
+    const display = document.getElementById('width-cutoff-value');
+    expect(display.textContent).toBe('100');
+  });
+
+  it('width cutoff slider changes clipPath rect x position', () => {
+    initExponentSlider();
+    const slider = document.getElementById('width-cutoff-slider');
+    slider.value = '150';
+    slider.dispatchEvent(new win.Event('input'));
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    // cx = 400, clipLeft = 400 - 150 = 250
+    expect(rect.getAttribute('x')).toBe('250');
+  });
+
+  it('width cutoff slider changes clipPath rect width', () => {
+    initExponentSlider();
+    const slider = document.getElementById('width-cutoff-slider');
+    slider.value = '150';
+    slider.dispatchEvent(new win.Event('input'));
+    const rect = document.querySelector('#height-cutoff-clip rect');
+    expect(rect.getAttribute('width')).toBe('300');
   });
 });
 

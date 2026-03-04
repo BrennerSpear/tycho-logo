@@ -12,6 +12,7 @@ const DEFAULTS = {
   baselineThickness: 4,
   lineCap: 'round',
   heightCutoff: 300,
+  widthCutoff: 200,
 };
 
 /**
@@ -72,6 +73,7 @@ export function renderCurves(config = {}) {
     baselineThickness = DEFAULTS.baselineThickness,
     lineCap = DEFAULTS.lineCap,
     heightCutoff = DEFAULTS.heightCutoff,
+    widthCutoff = DEFAULTS.widthCutoff,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -95,9 +97,10 @@ export function renderCurves(config = {}) {
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
   defs.setAttribute('id', 'height-cutoff-clip');
   const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  clipRect.setAttribute('x', '0');
+  const clipLeft = cx - widthCutoff;
+  clipRect.setAttribute('x', String(clipLeft));
   clipRect.setAttribute('y', String(clipTop));
-  clipRect.setAttribute('width', String(viewBox[2]));
+  clipRect.setAttribute('width', String(widthCutoff * 2));
   clipRect.setAttribute('height', String(heightCutoff + baselineGap + baselineThickness));
   defs.appendChild(clipRect);
   svg.appendChild(defs);
@@ -158,6 +161,8 @@ export function initExponentSlider() {
   const baselineThicknessValueDisplay = document.getElementById('baseline-thickness-value');
   const heightCutoffSlider = document.getElementById('height-cutoff-slider');
   const heightCutoffValueDisplay = document.getElementById('height-cutoff-value');
+  const widthCutoffSlider = document.getElementById('width-cutoff-slider');
+  const widthCutoffValueDisplay = document.getElementById('width-cutoff-value');
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   if (!slider) return;
@@ -187,10 +192,13 @@ export function initExponentSlider() {
     const heightCutoff = heightCutoffSlider ? parseFloat(heightCutoffSlider.value) : DEFAULTS.heightCutoff;
     if (heightCutoffValueDisplay) heightCutoffValueDisplay.textContent = String(heightCutoff);
 
+    const widthCutoff = widthCutoffSlider ? parseFloat(widthCutoffSlider.value) : DEFAULTS.widthCutoff;
+    if (widthCutoffValueDisplay) widthCutoffValueDisplay.textContent = String(widthCutoff);
+
     const activeCapBtn = linecapOptions ? linecapOptions.querySelector('.linecap-btn.active') : null;
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff });
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff });
   }
 
   slider.addEventListener('input', update);
@@ -213,6 +221,10 @@ export function initExponentSlider() {
 
   if (heightCutoffSlider) {
     heightCutoffSlider.addEventListener('input', update);
+  }
+
+  if (widthCutoffSlider) {
+    widthCutoffSlider.addEventListener('input', update);
   }
 
   for (const btn of linecapBtns) {
