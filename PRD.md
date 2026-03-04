@@ -16,11 +16,11 @@ An interactive web app to design the Tycho logo. The logo is an **upside-down T*
 
 ## Tasks
 
-- [ ] **1. Project setup & basic HTML scaffold** — Create `index.html` with a centered SVG canvas (800×800 viewport), a controls sidebar on the right, and basic CSS layout (dark background, clean controls). Install vite and verify `npm run dev` works. Add a `.gitignore` for node_modules/dist.
+- [x] **1. Project setup & basic HTML scaffold** — Create `index.html` with a centered SVG canvas (800×800 viewport), a controls sidebar on the right, and basic CSS layout (dark background, clean controls). Install vite and verify `npm run dev` works. Add a `.gitignore` for node_modules/dist.
 
-- [ ] **2. Render the two mirrored power-law curves** — Draw two SVG paths representing mirrored power-law curves (y = x^n). The curves should meet at a sharp point at the top center. Use `<path>` elements with computed cubic bezier approximations or polylines sampled from the power-law equation. Default n=2 (parabola). The curves should be stroked (not filled) with white color on dark background.
+- [x] **2. Render the two mirrored power-law curves** — Draw two SVG paths representing mirrored power-law curves (y = x^n). The curves should meet at a sharp point at the top center. Use `<path>` elements with computed cubic bezier approximations or polylines sampled from the power-law equation. Default n=2 (parabola). The curves should be stroked (not filled) with white color on dark background.
 
-- [ ] **3. Add the horizontal baseline** — Render a horizontal line across the bottom of the logo shape. It should sit below the curves with an adjustable gap. Default stroke matches the curve thickness.
+- [x] **3. Add the horizontal baseline** — Render a horizontal line across the bottom of the logo shape. It should sit below the curves with an adjustable gap. Default stroke matches the curve thickness.
 
 - [ ] **4. Curve exponent slider (n)** — Add a range slider controlling the power-law exponent `n` (range: 0.5 to 5, step 0.01, default 2). Display the current value. The curves should update in real-time as the slider moves. Consider labeling interesting values: n=φ (1.618, golden ratio), n=e (2.718), n=2 (parabola).
 
