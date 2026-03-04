@@ -14,7 +14,7 @@ const DEFAULTS = {
   heightCutoff: 300,
   widthCutoff: 200,
   flipped: true,
-  filled: false,
+  filled: true,
 };
 
 export const PRESETS = {
