@@ -125,6 +125,8 @@ export function initExponentSlider() {
   const marks = document.querySelectorAll('.slider-mark');
   const gapSlider = document.getElementById('gap-slider');
   const gapValueDisplay = document.getElementById('gap-value');
+  const baselineGapSlider = document.getElementById('baseline-gap-slider');
+  const baselineGapValueDisplay = document.getElementById('baseline-gap-value');
   if (!slider) return;
 
   function update() {
@@ -140,13 +142,20 @@ export function initExponentSlider() {
     const gapOffset = gapSlider ? parseFloat(gapSlider.value) : 0;
     if (gapValueDisplay) gapValueDisplay.textContent = String(gapOffset);
 
-    renderCurves({ exponent: n, gapOffset });
+    const baselineGap = baselineGapSlider ? parseFloat(baselineGapSlider.value) : DEFAULTS.baselineGap;
+    if (baselineGapValueDisplay) baselineGapValueDisplay.textContent = String(baselineGap);
+
+    renderCurves({ exponent: n, gapOffset, baselineGap });
   }
 
   slider.addEventListener('input', update);
 
   if (gapSlider) {
     gapSlider.addEventListener('input', update);
+  }
+
+  if (baselineGapSlider) {
+    baselineGapSlider.addEventListener('input', update);
   }
 
   for (const mark of marks) {

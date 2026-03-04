@@ -57,6 +57,19 @@ describe("index.html scaffold", () => {
     const display = doc.getElementById("gap-value");
     expect(display).not.toBeNull();
   });
+
+  it("has a baseline gap slider with correct range and default", () => {
+    const slider = doc.getElementById("baseline-gap-slider");
+    expect(slider).not.toBeNull();
+    expect(slider.getAttribute("min")).toBe("0");
+    expect(slider.getAttribute("max")).toBe("100");
+    expect(slider.getAttribute("value")).toBe("20");
+  });
+
+  it("has a baseline gap value display", () => {
+    const display = doc.getElementById("baseline-gap-value");
+    expect(display).not.toBeNull();
+  });
 });
 
 describe("style.css", () => {

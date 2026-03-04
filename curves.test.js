@@ -327,6 +327,34 @@ describe('initExponentSlider', () => {
     expect(display.textContent).toBe('0');
   });
 
+  it('baseline gap slider updates value display', () => {
+    initExponentSlider();
+    const slider = document.getElementById('baseline-gap-slider');
+    slider.value = '50';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const display = document.getElementById('baseline-gap-value');
+    expect(display.textContent).toBe('50');
+  });
+
+  it('baseline gap slider initial value is 20', () => {
+    initExponentSlider();
+    const display = document.getElementById('baseline-gap-value');
+    expect(display.textContent).toBe('20');
+  });
+
+  it('baseline gap slider changes baseline position', () => {
+    initExponentSlider();
+    const slider = document.getElementById('baseline-gap-slider');
+    slider.value = '50';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const line = document.querySelector('#logo-group line');
+    const baselineY = Number(line.getAttribute('y1'));
+    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 50
+    expect(baselineY).toBe(600);
+  });
+
   it('activates the correct mark button', () => {
     initExponentSlider();
     const mark2 = document.querySelector('.slider-mark[data-value="2"]');
