@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, renderCurves, renderBaseline } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -211,6 +211,99 @@ describe('renderCurves (DOM)', () => {
     renderCurves();
     const lines = document.querySelectorAll('#logo-group line');
     expect(lines).toHaveLength(1);
+  });
+});
+
+describe('getExponentLabel', () => {
+  it('returns "parabola" for n=2', () => {
+    expect(getExponentLabel(2)).toBe('parabola');
+  });
+
+  it('returns golden ratio label for n≈1.618', () => {
+    expect(getExponentLabel(1.618)).toBe('golden ratio (φ)');
+  });
+
+  it('returns Euler label for n≈2.718', () => {
+    expect(getExponentLabel(2.718)).toBe("Euler's number (e)");
+  });
+
+  it('returns empty string for non-notable values', () => {
+    expect(getExponentLabel(3.5)).toBe('');
+  });
+
+  it('matches within tolerance of 0.005', () => {
+    expect(getExponentLabel(2.004)).toBe('parabola');
+    expect(getExponentLabel(2.006)).toBe('');
+  });
+});
+
+describe('initExponentSlider', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('sets initial value display to 2.00', () => {
+    initExponentSlider();
+    const display = document.getElementById('exponent-value');
+    expect(display.textContent).toBe('2.00');
+  });
+
+  it('sets initial label to parabola', () => {
+    initExponentSlider();
+    const label = document.getElementById('exponent-label');
+    expect(label.textContent).toBe('parabola');
+  });
+
+  it('renders curves on init', () => {
+    initExponentSlider();
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+  });
+
+  it('updates curves when slider value changes', () => {
+    initExponentSlider();
+    const slider = document.getElementById('exponent-slider');
+    slider.value = '3';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const display = document.getElementById('exponent-value');
+    expect(display.textContent).toBe('3.00');
+  });
+
+  it('updates label to empty for non-notable values', () => {
+    initExponentSlider();
+    const slider = document.getElementById('exponent-slider');
+    slider.value = '3.5';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const label = document.getElementById('exponent-label');
+    expect(label.textContent).toBe('');
+  });
+
+  it('clicking a mark sets the slider value', () => {
+    initExponentSlider();
+    const mark = document.querySelector('.slider-mark[data-value="1.618"]');
+    mark.click();
+
+    const slider = document.getElementById('exponent-slider');
+    expect(slider.value).toBe('1.618');
+
+    const label = document.getElementById('exponent-label');
+    expect(label.textContent).toBe('golden ratio (φ)');
+  });
+
+  it('activates the correct mark button', () => {
+    initExponentSlider();
+    const mark2 = document.querySelector('.slider-mark[data-value="2"]');
+    expect(mark2.classList.contains('active')).toBe(true);
+
+    const markPhi = document.querySelector('.slider-mark[data-value="1.618"]');
+    expect(markPhi.classList.contains('active')).toBe(false);
   });
 });
 

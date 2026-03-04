@@ -101,9 +101,55 @@ export function renderCurves(config = {}) {
   });
 }
 
+/** Notable exponent values with labels. */
+const NOTABLE_EXPONENTS = [
+  { value: 1.618, label: 'golden ratio (φ)' },
+  { value: 2, label: 'parabola' },
+  { value: 2.718, label: "Euler's number (e)" },
+];
+
+/** Return a label for notable exponent values, or empty string. */
+export function getExponentLabel(n) {
+  const match = NOTABLE_EXPONENTS.find((e) => Math.abs(e.value - n) < 0.005);
+  return match ? match.label : '';
+}
+
+/** Initialize the exponent slider and wire it to renderCurves. */
+export function initExponentSlider() {
+  const slider = document.getElementById('exponent-slider');
+  const valueDisplay = document.getElementById('exponent-value');
+  const labelDisplay = document.getElementById('exponent-label');
+  const marks = document.querySelectorAll('.slider-mark');
+  if (!slider) return;
+
+  function update() {
+    const n = parseFloat(slider.value);
+    if (valueDisplay) valueDisplay.textContent = n.toFixed(2);
+    if (labelDisplay) labelDisplay.textContent = getExponentLabel(n);
+
+    for (const mark of marks) {
+      const markVal = parseFloat(mark.dataset.value);
+      mark.classList.toggle('active', Math.abs(markVal - n) < 0.005);
+    }
+
+    renderCurves({ exponent: n });
+  }
+
+  slider.addEventListener('input', update);
+
+  for (const mark of marks) {
+    mark.addEventListener('click', () => {
+      slider.value = mark.dataset.value;
+      update();
+    });
+  }
+
+  update();
+}
+
 // Initialize on DOM ready
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
-    renderCurves();
+    initExponentSlider();
   });
 }
