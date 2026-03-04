@@ -297,6 +297,36 @@ describe('initExponentSlider', () => {
     expect(label.textContent).toBe('golden ratio (φ)');
   });
 
+  it('gap slider updates value display', () => {
+    initExponentSlider();
+    const gapSlider = document.getElementById('gap-slider');
+    gapSlider.value = '42';
+    gapSlider.dispatchEvent(new win.Event('input'));
+
+    const display = document.getElementById('gap-value');
+    expect(display.textContent).toBe('42');
+  });
+
+  it('gap slider separates curve tips', () => {
+    initExponentSlider();
+    const gapSlider = document.getElementById('gap-slider');
+    gapSlider.value = '50';
+    gapSlider.dispatchEvent(new win.Event('input'));
+
+    const paths = document.querySelectorAll('#logo-group path');
+    const d0 = paths[0].getAttribute('d');
+    const d1 = paths[1].getAttribute('d');
+    const tip0 = Number(d0.match(/^M (\S+)/)[1]);
+    const tip1 = Number(d1.match(/^M (\S+)/)[1]);
+    expect(Math.abs(tip0 - tip1)).toBeCloseTo(100);
+  });
+
+  it('gap slider initial value is 0', () => {
+    initExponentSlider();
+    const display = document.getElementById('gap-value');
+    expect(display.textContent).toBe('0');
+  });
+
   it('activates the correct mark button', () => {
     initExponentSlider();
     const mark2 = document.querySelector('.slider-mark[data-value="2"]');
@@ -304,6 +334,83 @@ describe('initExponentSlider', () => {
 
     const markPhi = document.querySelector('.slider-mark[data-value="1.618"]');
     expect(markPhi.classList.contains('active')).toBe(false);
+  });
+});
+
+describe('buildCurvePathD with gapOffset', () => {
+  it('shifts right curve rightward by gapOffset', () => {
+    const points = [{ x: 0, y: 0 }, { x: 10, y: 5 }];
+    const d = buildCurvePathD(points, 400, 250, 1, 20);
+    // First point: 400 + 20 + 0 = 420
+    expect(d).toMatch(/^M 420 250/);
+    // Second point: 400 + 20 + 10 = 430
+    expect(d).toContain('L 430 255');
+  });
+
+  it('shifts left curve leftward by gapOffset', () => {
+    const points = [{ x: 0, y: 0 }, { x: 10, y: 5 }];
+    const d = buildCurvePathD(points, 400, 250, -1, 20);
+    // First point: 400 + (-1)*20 + 0 = 380
+    expect(d).toMatch(/^M 380 250/);
+    // Second point: 400 + (-1)*20 + (-1)*10 = 370
+    expect(d).toContain('L 370 255');
+  });
+
+  it('gapOffset=0 produces same result as no offset', () => {
+    const points = [{ x: 0, y: 0 }, { x: 10, y: 5 }];
+    const withZero = buildCurvePathD(points, 400, 250, 1, 0);
+    const withoutArg = buildCurvePathD(points, 400, 250, 1);
+    expect(withZero).toBe(withoutArg);
+  });
+});
+
+describe('renderCurves with gapOffset', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('curves are separated when gapOffset > 0', () => {
+    renderCurves({ gapOffset: 30 });
+    const paths = document.querySelectorAll('#logo-group path');
+    const d0 = paths[0].getAttribute('d');
+    const d1 = paths[1].getAttribute('d');
+    const tip0 = d0.match(/^M (\S+)/)[1];
+    const tip1 = d1.match(/^M (\S+)/)[1];
+    // Tips should be 60px apart (30 each side)
+    expect(Math.abs(Number(tip0) - Number(tip1))).toBeCloseTo(60);
+  });
+
+  it('curves meet at center when gapOffset is 0', () => {
+    renderCurves({ gapOffset: 0 });
+    const paths = document.querySelectorAll('#logo-group path');
+    const d0 = paths[0].getAttribute('d');
+    const d1 = paths[1].getAttribute('d');
+    const tip0 = d0.match(/^M (\S+) (\S+)/);
+    const tip1 = d1.match(/^M (\S+) (\S+)/);
+    expect(tip0[1]).toBe(tip1[1]);
+    expect(tip0[2]).toBe(tip1[2]);
+  });
+
+  it('baseline widens with gapOffset', () => {
+    renderCurves({ gapOffset: 25 });
+    const line = document.querySelector('#logo-group line');
+    const x1 = Number(line.getAttribute('x1'));
+    const x2 = Number(line.getAttribute('x2'));
+    // Default curveWidth=200, center=400: x1=400-200-25=175, x2=400+200+25=625
+    expect(x1).toBe(175);
+    expect(x2).toBe(625);
+  });
+
+  it('default gapOffset is 0 (no gap)', () => {
+    renderCurves();
+    const paths = document.querySelectorAll('#logo-group path');
+    const d0 = paths[0].getAttribute('d');
+    const d1 = paths[1].getAttribute('d');
+    const tip0 = d0.match(/^M (\S+)/)[1];
+    const tip1 = d1.match(/^M (\S+)/)[1];
+    expect(tip0).toBe(tip1);
   });
 });
 

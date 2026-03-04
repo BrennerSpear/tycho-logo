@@ -45,6 +45,18 @@ describe("index.html scaffold", () => {
     expect(script).not.toBeNull();
     expect(script.getAttribute("src")).toBe("/main.js");
   });
+  it("has a gap offset slider with correct range", () => {
+    const slider = doc.getElementById("gap-slider");
+    expect(slider).not.toBeNull();
+    expect(slider.getAttribute("min")).toBe("0");
+    expect(slider.getAttribute("max")).toBe("100");
+    expect(slider.getAttribute("value")).toBe("0");
+  });
+
+  it("has a gap value display", () => {
+    const display = doc.getElementById("gap-value");
+    expect(display).not.toBeNull();
+  });
 });
 
 describe("style.css", () => {

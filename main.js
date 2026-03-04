@@ -8,6 +8,7 @@ const DEFAULTS = {
   strokeColor: '#ffffff',
   numSamples: 64,
   baselineGap: 20,
+  gapOffset: 0,
 };
 
 /**
@@ -31,11 +32,12 @@ export function samplePowerLawCurve(n, width, height, numSamples) {
  * Positions relative to a center point (cx, cy) which is the tip.
  * side: 1 for right curve, -1 for left curve (mirrored).
  */
-export function buildCurvePathD(points, cx, cy, side) {
+export function buildCurvePathD(points, cx, cy, side, gapOffset = 0) {
   if (points.length === 0) return '';
-  const parts = [`M ${cx + side * points[0].x} ${cy + points[0].y}`];
+  const offset = side * gapOffset;
+  const parts = [`M ${cx + offset + side * points[0].x} ${cy + points[0].y}`];
   for (let i = 1; i < points.length; i++) {
-    parts.push(`L ${cx + side * points[i].x} ${cy + points[i].y}`);
+    parts.push(`L ${cx + offset + side * points[i].x} ${cy + points[i].y}`);
   }
   return parts.join(' ');
 }
@@ -63,6 +65,7 @@ export function renderCurves(config = {}) {
     strokeColor = DEFAULTS.strokeColor,
     numSamples = DEFAULTS.numSamples,
     baselineGap = DEFAULTS.baselineGap,
+    gapOffset = DEFAULTS.gapOffset,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -79,7 +82,7 @@ export function renderCurves(config = {}) {
   const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
 
   for (const side of [1, -1]) {
-    const d = buildCurvePathD(points, cx, cy, side);
+    const d = buildCurvePathD(points, cx, cy, side, gapOffset);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
     path.setAttribute('stroke', strokeColor);
@@ -93,8 +96,8 @@ export function renderCurves(config = {}) {
   // Render horizontal baseline below the curves
   const baselineY = cy + curveHeight + baselineGap;
   renderBaseline(group, {
-    x1: cx - curveWidth,
-    x2: cx + curveWidth,
+    x1: cx - curveWidth - gapOffset,
+    x2: cx + curveWidth + gapOffset,
     y: baselineY,
     strokeWidth,
     strokeColor,
@@ -120,6 +123,8 @@ export function initExponentSlider() {
   const valueDisplay = document.getElementById('exponent-value');
   const labelDisplay = document.getElementById('exponent-label');
   const marks = document.querySelectorAll('.slider-mark');
+  const gapSlider = document.getElementById('gap-slider');
+  const gapValueDisplay = document.getElementById('gap-value');
   if (!slider) return;
 
   function update() {
@@ -132,10 +137,17 @@ export function initExponentSlider() {
       mark.classList.toggle('active', Math.abs(markVal - n) < 0.005);
     }
 
-    renderCurves({ exponent: n });
+    const gapOffset = gapSlider ? parseFloat(gapSlider.value) : 0;
+    if (gapValueDisplay) gapValueDisplay.textContent = String(gapOffset);
+
+    renderCurves({ exponent: n, gapOffset });
   }
 
   slider.addEventListener('input', update);
+
+  if (gapSlider) {
+    gapSlider.addEventListener('input', update);
+  }
 
   for (const mark of marks) {
     mark.addEventListener('click', () => {
