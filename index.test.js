@@ -102,6 +102,17 @@ describe("index.html scaffold", () => {
     expect(values).toEqual(["butt", "round", "square"]);
   });
 
+  it("has a fill toggle checkbox", () => {
+    const toggle = doc.getElementById("fill-toggle");
+    expect(toggle).not.toBeNull();
+    expect(toggle.getAttribute("type")).toBe("checkbox");
+  });
+
+  it("fill toggle is unchecked by default", () => {
+    const toggle = doc.getElementById("fill-toggle");
+    expect(toggle.checked).toBe(false);
+  });
+
   it("has a flip toggle checkbox", () => {
     const toggle = doc.getElementById("flip-toggle");
     expect(toggle).not.toBeNull();

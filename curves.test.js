@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -829,6 +829,183 @@ describe('initExponentSlider flip toggle', () => {
     toggle.dispatchEvent(new win.Event('change'));
     const group = document.getElementById('logo-group');
     expect(group.hasAttribute('transform')).toBe(false);
+  });
+});
+
+describe('buildFilledPathD', () => {
+  it('returns empty string for empty points', () => {
+    expect(buildFilledPathD([], 400, 250)).toBe('');
+  });
+
+  it('creates a closed path (ends with Z)', () => {
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 200 }];
+    const d = buildFilledPathD(points, 400, 250);
+    expect(d).toMatch(/Z$/);
+  });
+
+  it('starts at the right curve tip', () => {
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 200 }];
+    const d = buildFilledPathD(points, 400, 250);
+    expect(d).toMatch(/^M 400 250/);
+  });
+
+  it('includes baseline Y in path', () => {
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 200 }];
+    // baselineY = cy + lastPoint.y + baselineGap = 250 + 200 + 20 = 470
+    const d = buildFilledPathD(points, 400, 250, 0, 20);
+    expect(d).toContain('500 470');
+    expect(d).toContain('300 470');
+  });
+
+  it('applies gapOffset to separate curves', () => {
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 200 }];
+    const d = buildFilledPathD(points, 400, 250, 30, 20);
+    // Right tip starts at 400 + 30 = 430
+    expect(d).toMatch(/^M 430 250/);
+    // Right bottom: 400 + 30 + 100 = 530
+    expect(d).toContain('530 450');
+    // Left bottom: 400 - 30 - 100 = 270
+    expect(d).toContain('270 450');
+  });
+
+  it('traces right curve then left curve reversed', () => {
+    const points = [{ x: 0, y: 0 }, { x: 50, y: 100 }, { x: 100, y: 200 }];
+    const d = buildFilledPathD(points, 400, 250, 0, 20);
+    const parts = d.split(' ');
+    // Right curve: M 400 250, L 450 350, L 500 450
+    // Down to baseline: L 500 470
+    // Across: L 300 470
+    // Left curve reversed: L 300 450, L 350 350, L 400 250
+    // Z
+    expect(d).toContain('M 400 250');
+    expect(d).toContain('L 450 350');
+    expect(d).toContain('L 500 450');
+    expect(d).toContain('L 500 470');
+    expect(d).toContain('L 300 470');
+    expect(d).toContain('L 300 450');
+    expect(d).toContain('L 350 350');
+  });
+});
+
+describe('renderCurves with filled', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('renders one path in fill mode', () => {
+    renderCurves({ filled: true });
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(1);
+  });
+
+  it('filled path has fill color and no stroke', () => {
+    renderCurves({ filled: true });
+    const path = document.querySelector('#logo-group path');
+    expect(path.getAttribute('fill')).toBe('#ffffff');
+    expect(path.getAttribute('stroke')).toBe('none');
+  });
+
+  it('filled path is closed (ends with Z)', () => {
+    renderCurves({ filled: true });
+    const path = document.querySelector('#logo-group path');
+    expect(path.getAttribute('d')).toMatch(/Z$/);
+  });
+
+  it('does not render baseline in fill mode', () => {
+    renderCurves({ filled: true });
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(0);
+  });
+
+  it('default is outline mode (filled=false)', () => {
+    renderCurves();
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+
+  it('uses strokeColor as fill color', () => {
+    renderCurves({ filled: true, strokeColor: '#ff0000' });
+    const path = document.querySelector('#logo-group path');
+    expect(path.getAttribute('fill')).toBe('#ff0000');
+  });
+
+  it('clears previous paths on re-render', () => {
+    renderCurves({ filled: true });
+    renderCurves({ filled: true });
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(1);
+  });
+
+  it('switching from filled to outline restores two paths and baseline', () => {
+    renderCurves({ filled: true });
+    renderCurves({ filled: false });
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+
+  it('flipped still works in fill mode', () => {
+    renderCurves({ filled: true, flipped: true });
+    const group = document.getElementById('logo-group');
+    expect(group.getAttribute('transform')).toContain('scale(1, -1)');
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(1);
+  });
+});
+
+describe('initExponentSlider fill toggle', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('fill toggle is unchecked by default', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('fill-toggle');
+    expect(toggle.checked).toBe(false);
+  });
+
+  it('outline mode on init (two paths + baseline)', () => {
+    initExponentSlider();
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
+  });
+
+  it('checking fill toggle switches to fill mode', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('fill-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(1);
+    expect(paths[0].getAttribute('fill')).toBe('#ffffff');
+    expect(paths[0].getAttribute('stroke')).toBe('none');
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(0);
+  });
+
+  it('unchecking fill toggle restores outline mode', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('fill-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+    toggle.checked = false;
+    toggle.dispatchEvent(new win.Event('change'));
+    const paths = document.querySelectorAll('#logo-group path');
+    expect(paths).toHaveLength(2);
+    const lines = document.querySelectorAll('#logo-group line');
+    expect(lines).toHaveLength(1);
   });
 });
 

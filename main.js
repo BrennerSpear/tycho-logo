@@ -14,6 +14,7 @@ const DEFAULTS = {
   heightCutoff: 300,
   widthCutoff: 200,
   flipped: false,
+  filled: false,
 };
 
 /**
@@ -47,6 +48,39 @@ export function buildCurvePathD(points, cx, cy, side, gapOffset = 0) {
   return parts.join(' ');
 }
 
+/**
+ * Build a single closed path encompassing both curves and the baseline area.
+ * Used in fill mode to create a solid shape.
+ */
+export function buildFilledPathD(points, cx, cy, gapOffset = 0, baselineGap = 20) {
+  if (points.length === 0) return '';
+  const baselineY = cy + points[points.length - 1].y + baselineGap;
+
+  const parts = [];
+
+  // Right curve: tip to bottom-right
+  parts.push(`M ${cx + gapOffset + points[0].x} ${cy + points[0].y}`);
+  for (let i = 1; i < points.length; i++) {
+    parts.push(`L ${cx + gapOffset + points[i].x} ${cy + points[i].y}`);
+  }
+
+  // Down to baseline at right edge
+  const rightX = cx + gapOffset + points[points.length - 1].x;
+  parts.push(`L ${rightX} ${baselineY}`);
+
+  // Across to left edge at baseline
+  const leftX = cx - gapOffset - points[points.length - 1].x;
+  parts.push(`L ${leftX} ${baselineY}`);
+
+  // Left curve: bottom-left back up to tip (reversed)
+  for (let i = points.length - 1; i >= 0; i--) {
+    parts.push(`L ${cx - gapOffset - points[i].x} ${cy + points[i].y}`);
+  }
+
+  parts.push('Z');
+  return parts.join(' ');
+}
+
 /** Render the horizontal baseline below the curves. */
 export function renderBaseline(group, { x1, x2, y, strokeWidth, strokeColor, lineCap = 'round' }) {
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -76,6 +110,7 @@ export function renderCurves(config = {}) {
     heightCutoff = DEFAULTS.heightCutoff,
     widthCutoff = DEFAULTS.widthCutoff,
     flipped = DEFAULTS.flipped,
+    filled = DEFAULTS.filled,
   } = config;
 
   const svg = document.getElementById('logo-canvas');
@@ -110,28 +145,37 @@ export function renderCurves(config = {}) {
 
   const points = samplePowerLawCurve(exponent, curveWidth, curveHeight, numSamples);
 
-  for (const side of [1, -1]) {
-    const d = buildCurvePathD(points, cx, cy, side, gapOffset);
+  if (filled) {
+    const d = buildFilledPathD(points, cx, cy, gapOffset, baselineGap);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
-    path.setAttribute('stroke', strokeColor);
-    path.setAttribute('stroke-width', String(strokeWidth));
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke-linecap', lineCap);
-    path.setAttribute('stroke-linejoin', lineCap === 'butt' ? 'miter' : lineCap);
+    path.setAttribute('fill', strokeColor);
+    path.setAttribute('stroke', 'none');
     group.appendChild(path);
-  }
+  } else {
+    for (const side of [1, -1]) {
+      const d = buildCurvePathD(points, cx, cy, side, gapOffset);
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('stroke', strokeColor);
+      path.setAttribute('stroke-width', String(strokeWidth));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-linecap', lineCap);
+      path.setAttribute('stroke-linejoin', lineCap === 'butt' ? 'miter' : lineCap);
+      group.appendChild(path);
+    }
 
-  // Render horizontal baseline below the curves
-  const baselineY = cy + curveHeight + baselineGap;
-  renderBaseline(group, {
-    x1: cx - curveWidth - gapOffset,
-    x2: cx + curveWidth + gapOffset,
-    y: baselineY,
-    strokeWidth: baselineThickness,
-    strokeColor,
-    lineCap,
-  });
+    // Render horizontal baseline below the curves
+    const baselineY = cy + curveHeight + baselineGap;
+    renderBaseline(group, {
+      x1: cx - curveWidth - gapOffset,
+      x2: cx + curveWidth + gapOffset,
+      y: baselineY,
+      strokeWidth: baselineThickness,
+      strokeColor,
+      lineCap,
+    });
+  }
 
   // Flip vertically: scale(1, -1) around the vertical center of the viewBox
   if (flipped) {
@@ -176,6 +220,7 @@ export function initExponentSlider() {
   const linecapOptions = document.getElementById('linecap-options');
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   const flipToggle = document.getElementById('flip-toggle');
+  const fillToggle = document.getElementById('fill-toggle');
   if (!slider) return;
 
   function update() {
@@ -210,8 +255,9 @@ export function initExponentSlider() {
     const lineCap = activeCapBtn ? activeCapBtn.dataset.value : DEFAULTS.lineCap;
 
     const flipped = flipToggle ? flipToggle.checked : false;
+    const filled = fillToggle ? fillToggle.checked : false;
 
-    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff, flipped });
+    renderCurves({ exponent: n, gapOffset, baselineGap, strokeWidth, baselineThickness, lineCap, heightCutoff, widthCutoff, flipped, filled });
   }
 
   slider.addEventListener('input', update);
@@ -242,6 +288,10 @@ export function initExponentSlider() {
 
   if (flipToggle) {
     flipToggle.addEventListener('change', update);
+  }
+
+  if (fillToggle) {
+    fillToggle.addEventListener('change', update);
   }
 
   for (const btn of linecapBtns) {
