@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider, buildExportSVG } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider, buildExportSVG, PRESETS, animateSlider } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -1087,5 +1087,190 @@ describe('renderBaseline', () => {
     expect(line.getAttribute('y2')).toBe('400');
     expect(line.getAttribute('stroke')).toBe('#ff0000');
     expect(line.getAttribute('stroke-width')).toBe('4');
+  });
+});
+
+describe('PRESETS', () => {
+  it('exports a PRESETS object', () => {
+    expect(PRESETS).toBeDefined();
+    expect(typeof PRESETS).toBe('object');
+  });
+
+  it('has Golden Ratio preset with φ exponent', () => {
+    expect(PRESETS['Golden Ratio'].exponent).toBeCloseTo(1.618);
+  });
+
+  it('has Euler preset with e exponent', () => {
+    expect(PRESETS['Euler'].exponent).toBeCloseTo(2.718);
+  });
+
+  it('has Sharp preset with exponent 4', () => {
+    expect(PRESETS['Sharp'].exponent).toBe(4);
+  });
+
+  it('has Soft preset with exponent 1.2', () => {
+    expect(PRESETS['Soft'].exponent).toBe(1.2);
+  });
+});
+
+describe('animateSlider', () => {
+  it('does nothing when delta is negligible', () => {
+    const slider = { value: '2.000' };
+    let called = false;
+    animateSlider(slider, 2.0005, 300, () => { called = true; });
+    expect(called).toBe(false);
+    expect(slider.value).toBe('2.000');
+  });
+});
+
+describe('initExponentSlider preset buttons', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+    // Stub requestAnimationFrame for animation tests
+    global.requestAnimationFrame = (cb) => { cb(performance.now() + 1000); };
+    global.performance = { now: () => Date.now() };
+  });
+
+  it('preset buttons exist in the DOM', () => {
+    const btns = document.querySelectorAll('.preset-btn');
+    expect(btns).toHaveLength(4);
+  });
+
+  it('clicking a preset button sets it as active', () => {
+    initExponentSlider();
+    const btn = document.querySelector('.preset-btn[data-preset="Sharp"]');
+    btn.click();
+    expect(btn.classList.contains('active')).toBe(true);
+  });
+
+  it('clicking a preset deactivates other presets', () => {
+    initExponentSlider();
+    const sharp = document.querySelector('.preset-btn[data-preset="Sharp"]');
+    const soft = document.querySelector('.preset-btn[data-preset="Soft"]');
+    sharp.click();
+    soft.click();
+    expect(sharp.classList.contains('active')).toBe(false);
+    expect(soft.classList.contains('active')).toBe(true);
+  });
+
+  it('clicking a preset updates the exponent slider value', () => {
+    initExponentSlider();
+    const btn = document.querySelector('.preset-btn[data-preset="Sharp"]');
+    btn.click();
+    const slider = document.getElementById('exponent-slider');
+    // After animation completes (our stub runs immediately to end)
+    expect(parseFloat(slider.value)).toBeCloseTo(4, 0);
+  });
+});
+
+describe('initExponentSlider reset button', () => {
+  let win;
+
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    win = dom.window;
+    global.document = win.document;
+  });
+
+  it('reset button exists in the DOM', () => {
+    const btn = document.getElementById('reset-btn');
+    expect(btn).not.toBeNull();
+  });
+
+  it('reset restores exponent to default', () => {
+    initExponentSlider();
+    const slider = document.getElementById('exponent-slider');
+    slider.value = '3.5';
+    slider.dispatchEvent(new win.Event('input'));
+
+    const resetBtn = document.getElementById('reset-btn');
+    resetBtn.click();
+
+    expect(slider.value).toBe('2');
+  });
+
+  it('reset restores gap offset to default', () => {
+    initExponentSlider();
+    const gapSlider = document.getElementById('gap-slider');
+    gapSlider.value = '50';
+    gapSlider.dispatchEvent(new win.Event('input'));
+
+    document.getElementById('reset-btn').click();
+    expect(gapSlider.value).toBe('0');
+  });
+
+  it('reset restores thickness to default', () => {
+    initExponentSlider();
+    const slider = document.getElementById('thickness-slider');
+    slider.value = '15';
+    slider.dispatchEvent(new win.Event('input'));
+
+    document.getElementById('reset-btn').click();
+    expect(slider.value).toBe('4');
+  });
+
+  it('reset restores flip toggle to unchecked', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('flip-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+
+    document.getElementById('reset-btn').click();
+    expect(toggle.checked).toBe(false);
+  });
+
+  it('reset restores fill toggle to unchecked', () => {
+    initExponentSlider();
+    const toggle = document.getElementById('fill-toggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new win.Event('change'));
+
+    document.getElementById('reset-btn').click();
+    expect(toggle.checked).toBe(false);
+  });
+
+  it('reset restores linecap to round', () => {
+    initExponentSlider();
+    const buttBtn = document.querySelector('.linecap-btn[data-value="butt"]');
+    buttBtn.click();
+
+    document.getElementById('reset-btn').click();
+
+    const roundBtn = document.querySelector('.linecap-btn[data-value="round"]');
+    expect(roundBtn.classList.contains('active')).toBe(true);
+    expect(buttBtn.classList.contains('active')).toBe(false);
+  });
+
+  it('reset clears preset active state', () => {
+    initExponentSlider();
+    global.requestAnimationFrame = (cb) => { cb(performance.now() + 1000); };
+    global.performance = { now: () => Date.now() };
+
+    const presetBtn = document.querySelector('.preset-btn[data-preset="Sharp"]');
+    presetBtn.click();
+    expect(presetBtn.classList.contains('active')).toBe(true);
+
+    document.getElementById('reset-btn').click();
+    expect(presetBtn.classList.contains('active')).toBe(false);
+  });
+
+  it('reset renders curves with default values', () => {
+    initExponentSlider();
+    const slider = document.getElementById('exponent-slider');
+    slider.value = '3.5';
+    slider.dispatchEvent(new win.Event('input'));
+
+    document.getElementById('reset-btn').click();
+
+    const display = document.getElementById('exponent-value');
+    expect(display.textContent).toBe('2.00');
+    const label = document.getElementById('exponent-label');
+    expect(label.textContent).toBe('parabola');
   });
 });

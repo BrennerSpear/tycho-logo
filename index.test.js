@@ -143,6 +143,26 @@ describe("index.html scaffold", () => {
     const display = doc.getElementById("height-cutoff-value");
     expect(display).not.toBeNull();
   });
+
+  it("has four preset buttons with data-preset attributes", () => {
+    const btns = doc.querySelectorAll(".preset-btn");
+    expect(btns).toHaveLength(4);
+    const presets = [...btns].map((b) => b.getAttribute("data-preset"));
+    expect(presets).toEqual(["Golden Ratio", "Euler", "Sharp", "Soft"]);
+  });
+
+  it("has a reset button", () => {
+    const btn = doc.getElementById("reset-btn");
+    expect(btn).not.toBeNull();
+    expect(btn.getAttribute("type")).toBe("button");
+    expect(btn.textContent).toBe("Reset");
+  });
+
+  it("has a presets label", () => {
+    const labels = doc.querySelectorAll(".control-label");
+    const presetLabel = [...labels].find((l) => l.textContent.trim() === "Presets");
+    expect(presetLabel).not.toBeUndefined();
+  });
 });
 
 describe("style.css", () => {

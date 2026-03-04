@@ -17,6 +17,13 @@ const DEFAULTS = {
   filled: false,
 };
 
+export const PRESETS = {
+  'Golden Ratio': { exponent: 1.618 },
+  'Euler': { exponent: 2.718 },
+  'Sharp': { exponent: 4 },
+  'Soft': { exponent: 1.2 },
+};
+
 /**
  * Sample points along a power-law curve y = t^n,
  * mapped to SVG coordinates.
@@ -237,6 +244,26 @@ export function downloadSVG() {
   URL.revokeObjectURL(url);
 }
 
+/** Animate a slider from its current value to a target value over duration ms. */
+export function animateSlider(slider, target, duration, onUpdate) {
+  const start = parseFloat(slider.value);
+  const delta = target - start;
+  if (Math.abs(delta) < 0.001) return;
+  const startTime = performance.now();
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    // ease-out cubic
+    const eased = 1 - Math.pow(1 - t, 3);
+    slider.value = String(start + delta * eased);
+    onUpdate();
+    if (t < 1) requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
 /** Initialize the exponent slider and wire it to renderCurves. */
 export function initExponentSlider() {
   const slider = document.getElementById('exponent-slider');
@@ -350,6 +377,50 @@ export function initExponentSlider() {
 
   if (exportBtn) {
     exportBtn.addEventListener('click', downloadSVG);
+  }
+
+  // Preset buttons
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      const presetName = btn.dataset.preset;
+      const preset = PRESETS[presetName];
+      if (!preset) return;
+
+      // Update active state
+      for (const b of presetBtns) b.classList.remove('active');
+      btn.classList.add('active');
+
+      if (preset.exponent !== undefined) {
+        animateSlider(slider, preset.exponent, 300, update);
+      }
+    });
+  }
+
+  // Reset button
+  const resetBtn = document.getElementById('reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      slider.value = String(DEFAULTS.exponent);
+      if (gapSlider) gapSlider.value = String(DEFAULTS.gapOffset);
+      if (thicknessSlider) thicknessSlider.value = String(DEFAULTS.strokeWidth);
+      if (baselineThicknessSlider) baselineThicknessSlider.value = String(DEFAULTS.baselineThickness);
+      if (baselineGapSlider) baselineGapSlider.value = String(DEFAULTS.baselineGap);
+      if (heightCutoffSlider) heightCutoffSlider.value = String(DEFAULTS.heightCutoff);
+      if (widthCutoffSlider) widthCutoffSlider.value = String(DEFAULTS.widthCutoff);
+      if (flipToggle) flipToggle.checked = DEFAULTS.flipped;
+      if (fillToggle) fillToggle.checked = DEFAULTS.filled;
+
+      // Reset linecap to default
+      for (const b of linecapBtns) {
+        b.classList.toggle('active', b.dataset.value === DEFAULTS.lineCap);
+      }
+
+      // Clear preset active state
+      for (const b of presetBtns) b.classList.remove('active');
+
+      update();
+    });
   }
 
   update();
