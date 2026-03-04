@@ -22,15 +22,15 @@ An interactive web app to design the Tycho logo. The logo is an **upside-down T*
 
 - [x] **3. Add the horizontal baseline** — Render a horizontal line across the bottom of the logo shape. It should sit below the curves with an adjustable gap. Default stroke matches the curve thickness.
 
-- [ ] **4. Curve exponent slider (n)** — Add a range slider controlling the power-law exponent `n` (range: 0.5 to 5, step 0.01, default 2). Display the current value. The curves should update in real-time as the slider moves. Consider labeling interesting values: n=φ (1.618, golden ratio), n=e (2.718), n=2 (parabola).
+- [x] **4. Curve exponent slider (n)** — Add a range slider controlling the power-law exponent `n` (range: 0.5 to 5, step 0.01, default 2). Display the current value. The curves should update in real-time as the slider moves. Consider labeling interesting values: n=φ (1.618, golden ratio), n=e (2.718), n=2 (parabola).
 
-- [ ] **5. Gap between curves slider (B offset)** — Add a slider controlling the horizontal gap/spread between the two mirrored curves (the +B offset that separates them). Range 0–100px, default 0 (curves meet at a point). This shifts each curve outward from center.
+- [x] **5. Gap between curves slider (B offset)** — Add a slider controlling the horizontal gap/spread between the two mirrored curves (the +B offset that separates them). Range 0–100px, default 0 (curves meet at a point). This shifts each curve outward from center.
 
-- [ ] **6. Gap between curves and baseline** — Add a slider controlling the vertical distance between where the curves end at the bottom and where the horizontal baseline sits. Range 0–100px, default 20px.
+- [x] **6. Gap between curves and baseline** — Add a slider controlling the vertical distance between where the curves end at the bottom and where the horizontal baseline sits. Range 0–100px, default 20px.
 
-- [ ] **7. Curve line thickness** — Add a slider for stroke-width of both curves (linked). Range 1–30px, default 4px. Both curves always have the same thickness.
+- [x] **7. Curve line thickness** — Add a slider for stroke-width of both curves (linked). Range 1–30px, default 4px. Both curves always have the same thickness.
 
-- [ ] **8. Baseline thickness** — Add an independent slider for the horizontal baseline stroke-width. Range 1–30px, default 4px.
+- [x] **8. Baseline thickness** — Add an independent slider for the horizontal baseline stroke-width. Range 1–30px, default 4px.
 
 - [ ] **9. Line cap roundness** — Add a control (toggle or slider) for `stroke-linecap` and `stroke-linejoin` on all three elements. Options: `butt` / `round` / `square`. Default: `round`.
 

@@ -10,6 +10,7 @@ const DEFAULTS = {
   baselineGap: 20,
   gapOffset: 0,
   baselineThickness: 4,
+  lineCap: 'round',
 };
 
 /**
