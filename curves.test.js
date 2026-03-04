@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider, buildExportSVG } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -1006,6 +1006,64 @@ describe('initExponentSlider fill toggle', () => {
     expect(paths).toHaveLength(2);
     const lines = document.querySelectorAll('#logo-group line');
     expect(lines).toHaveLength(1);
+  });
+});
+
+describe('buildExportSVG', () => {
+  beforeEach(() => {
+    const html = readFileSync('index.html', 'utf-8');
+    const dom = new JSDOM(html, { url: 'http://localhost' });
+    global.document = dom.window.document;
+  });
+
+  it('returns a string starting with XML declaration', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  });
+
+  it('includes SVG namespace', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+  });
+
+  it('includes viewBox attribute', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toContain('viewBox="0 0 800 800"');
+  });
+
+  it('includes the logo-group content', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toContain('<g');
+    expect(svg).toContain('<path');
+  });
+
+  it('includes clipPath in defs when present', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toContain('<defs>');
+    expect(svg).toContain('height-cutoff-clip');
+  });
+
+  it('closes with </svg>', () => {
+    renderCurves();
+    const svg = buildExportSVG();
+    expect(svg).toMatch(/<\/svg>$/);
+  });
+
+  it('reflects current config (e.g. filled mode)', () => {
+    renderCurves({ filled: true });
+    const svg = buildExportSVG();
+    // Filled mode has fill attribute set to color, no stroke paths
+    expect(svg).toContain('fill="#ffffff"');
+  });
+
+  it('returns empty string if SVG element not found', () => {
+    document.getElementById('logo-canvas').remove();
+    expect(buildExportSVG()).toBe('');
   });
 });
 

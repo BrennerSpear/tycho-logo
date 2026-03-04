@@ -113,6 +113,13 @@ describe("index.html scaffold", () => {
     expect(toggle.checked).toBe(false);
   });
 
+  it("has an export SVG button", () => {
+    const btn = doc.getElementById("export-svg-btn");
+    expect(btn).not.toBeNull();
+    expect(btn.getAttribute("type")).toBe("button");
+    expect(btn.textContent).toBe("Export SVG");
+  });
+
   it("has a flip toggle checkbox", () => {
     const toggle = doc.getElementById("flip-toggle");
     expect(toggle).not.toBeNull();

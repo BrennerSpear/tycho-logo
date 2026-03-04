@@ -199,6 +199,44 @@ export function getExponentLabel(n) {
   return match ? match.label : '';
 }
 
+/** Build a clean standalone SVG string from the current logo canvas. */
+export function buildExportSVG() {
+  const svg = document.getElementById('logo-canvas');
+  const group = document.getElementById('logo-group');
+  if (!svg || !group) return '';
+
+  const viewBox = svg.getAttribute('viewBox');
+  const clipPath = svg.querySelector('#height-cutoff-clip');
+
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">`,
+  ];
+
+  if (clipPath) {
+    lines.push(`  <defs>${clipPath.outerHTML}</defs>`);
+  }
+
+  lines.push(`  ${group.outerHTML}`);
+  lines.push('</svg>');
+
+  return lines.join('\n');
+}
+
+/** Trigger a download of the current logo as an SVG file. */
+export function downloadSVG() {
+  const svgString = buildExportSVG();
+  if (!svgString) return;
+
+  const blob = new Blob([svgString], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tycho-logo.svg';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Initialize the exponent slider and wire it to renderCurves. */
 export function initExponentSlider() {
   const slider = document.getElementById('exponent-slider');
@@ -221,6 +259,7 @@ export function initExponentSlider() {
   const linecapBtns = linecapOptions ? linecapOptions.querySelectorAll('.linecap-btn') : [];
   const flipToggle = document.getElementById('flip-toggle');
   const fillToggle = document.getElementById('fill-toggle');
+  const exportBtn = document.getElementById('export-svg-btn');
   if (!slider) return;
 
   function update() {
@@ -307,6 +346,10 @@ export function initExponentSlider() {
       slider.value = mark.dataset.value;
       update();
     });
+  }
+
+  if (exportBtn) {
+    exportBtn.addEventListener('click', downloadSVG);
   }
 
   update();

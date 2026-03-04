@@ -229,3 +229,23 @@ input[type="range"]::-webkit-slider-thumb {
   transform: translateX(14px);
   background: var(--bg);
 }
+
+.export-btn {
+  width: 100%;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.export-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
