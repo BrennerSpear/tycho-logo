@@ -38,13 +38,13 @@ An interactive web app to design the Tycho logo. The logo is an **upside-down T*
 
 - [x] **11. Width cutoff** — Add a slider controlling how wide the curves spread at their base (left/right bounds). This limits the x-range. Range: 50–500px, default 200px.
 
-- [ ] **12. Flip upside-down toggle** — Add a toggle/checkbox that flips the entire logo vertically. When flipped: curves point downward, baseline is on top. Use an SVG transform (scale(1, -1) + translate).
+- [x] **12. Flip upside-down toggle** — Add a toggle/checkbox that flips the entire logo vertically. When flipped: curves point downward, baseline is on top. Use an SVG transform (scale(1, -1) + translate).
 
-- [ ] **13. Fill toggle** — Add a toggle between outline mode (stroked paths, current behavior) and filled mode (the area between the two curves and above the baseline is solid filled). In fill mode, create a single closed path encompassing both curves and the baseline area.
+- [x] **13. Fill toggle** — Add a toggle between outline mode (stroked paths, current behavior) and filled mode (the area between the two curves and above the baseline is solid filled). In fill mode, create a single closed path encompassing both curves and the baseline area.
 
-- [ ] **14. Export as SVG button** — Add a button that downloads the current logo as a clean `.svg` file. Strip any non-essential attributes, use a proper SVG namespace, and set a reasonable viewBox. The exported SVG should look identical to what's on screen.
+- [x] **14. Export as SVG button** — Add a button that downloads the current logo as a clean `.svg` file. Strip any non-essential attributes, use a proper SVG namespace, and set a reasonable viewBox. The exported SVG should look identical to what's on screen.
 
-- [ ] **15. Polish & golden ratio presets** — Add preset buttons for aesthetically interesting parameter combinations: "Golden Ratio" (n=φ≈1.618), "Euler" (n=e≈2.718), "Sharp" (n=4), "Soft" (n=1.2). Clicking a preset animates smoothly to those values. Also add a "Reset" button. Make the overall UI clean and polished — proper spacing, labels, subtle hover states.
+- [x] **15. Polish & golden ratio presets** — Add preset buttons for aesthetically interesting parameter combinations: "Golden Ratio" (n=φ≈1.618), "Euler" (n=e≈2.718), "Sharp" (n=4), "Soft" (n=1.2). Clicking a preset animates smoothly to those values. Also add a "Reset" button. Make the overall UI clean and polished — proper spacing, labels, subtle hover states.
 
 ## Design Notes
 - Dark background (#0a0a0a or similar), white/light logo strokes
@@ -52,3 +52,5 @@ An interactive web app to design the Tycho logo. The logo is an **upside-down T*
 - All sliders should update the SVG in real-time (no "apply" button)
 - The SVG should be centered and prominent — this is about seeing the logo
 - Consider showing a subtle grid or crosshair behind the logo for alignment reference
+
+- [ ] **16. Enforce concave (inward-bowing) curves only** — The curve parameter slider must be constrained so the curves are always concave — bowing inward toward the axes like a slide/ski jump, never outward. At the minimum setting the curve should be close to a straight diagonal line (linear: high y at x=0, dropping to 0 as x increases). As you drag the slider up, the curve bends more aggressively inward — steeper drop near the origin, hugging the floor sooner (like y = x^n where n ≥ 1). Clamp the exponent minimum to 1.0 so n < 1 (which would bow outward/convex) is never reachable. Update the slider range, labels, and any preset values accordingly. The visual result: dragging the slider always makes the "slide" steeper, never puffier.
