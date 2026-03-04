@@ -145,17 +145,23 @@ export function renderCurves(config = {}) {
   const cx = viewBox[2] / 2; // center x
   const cy = (viewBox[3] - curveHeight) / 2; // center the curve vertically
 
-  // Apply cutoffs via clipPath — clips visible area without changing curve shape
+  // Apply cutoffs via clipPath — anchored to shape's baseline, cuts from top and sides
   const curveBottom = cy + curveHeight;
-  const clipTop = curveBottom - heightCutoff;
+  const baselineBottom = curveBottom + baselineGap + baselineThickness + 10;
+  // Height cutoff: measured up from the baseline (bottom of shape)
+  const clipTop = baselineBottom - heightCutoff;
+  // Width cutoff: measured from center outward
+  const clipLeft = cx - widthCutoff;
+  const clipWidth = widthCutoff * 2;
+  const clipHeight = baselineBottom - clipTop;
+
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
   defs.setAttribute('id', 'height-cutoff-clip');
   const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  const clipLeft = cx - widthCutoff;
   clipRect.setAttribute('x', String(clipLeft));
   clipRect.setAttribute('y', String(clipTop));
-  clipRect.setAttribute('width', String(widthCutoff * 2));
-  clipRect.setAttribute('height', String(heightCutoff + baselineGap + baselineThickness + 10));
+  clipRect.setAttribute('width', String(clipWidth));
+  clipRect.setAttribute('height', String(clipHeight));
   defs.appendChild(clipRect);
   svg.appendChild(defs);
   group.setAttribute('clip-path', 'url(#height-cutoff-clip)');
