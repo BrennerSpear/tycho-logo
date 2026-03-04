@@ -247,8 +247,18 @@ export function initExponentSlider() {
   const colorHexInput = document.getElementById('color-hex-input');
   const flipToggle = document.getElementById('flip-toggle');
   const fillToggle = document.getElementById('fill-toggle');
+  const strokeControls = document.getElementById('stroke-controls');
   const exportBtn = document.getElementById('export-svg-btn');
   if (!slider) return;
+
+  // Show/hide stroke controls based on fill toggle
+  function updateStrokeControlsVisibility() {
+    if (strokeControls) {
+      const filled = fillToggle ? fillToggle.checked : true;
+      strokeControls.classList.toggle('visible', !filled);
+    }
+  }
+  updateStrokeControlsVisibility();
 
   function update(source) {
     let n;
@@ -335,7 +345,10 @@ export function initExponentSlider() {
   }
 
   if (fillToggle) {
-    fillToggle.addEventListener('change', update);
+    fillToggle.addEventListener('change', () => {
+      updateStrokeControlsVisibility();
+      update();
+    });
   }
 
 

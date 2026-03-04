@@ -23,6 +23,16 @@
       <aside class="controls">
         <h1>Tycho</h1>
         <p class="controls-subtitle">Logo Designer</p>
+        <!-- Color -->
+        <div class="control-group">
+          <label class="control-label" for="color-picker">Color</label>
+          <div class="color-picker-row">
+            <input type="color" id="color-picker" value="#ffffff" />
+            <input type="text" id="color-hex-input" class="color-hex-input" value="#ffffff" spellcheck="false" />
+          </div>
+        </div>
+
+        <!-- Curve Steepness -->
         <div class="control-group">
           <label class="control-label" for="exponent-slider">
             Curve Steepness (n)
@@ -50,8 +60,9 @@
           <div class="equation-display" id="equation-display">
             y = H × (1 − (1 − x/W)<sup>10</sup>)
           </div>
-
         </div>
+
+        <!-- Gap Offset -->
         <div class="control-group">
           <label class="control-label" for="gap-slider">
             Gap Offset (B)
@@ -69,40 +80,8 @@
             <span class="slider-label">px</span>
           </div>
         </div>
-        <div class="control-group">
-          <label class="control-label" for="thickness-slider">
-            Line Thickness
-          </label>
-          <input
-            type="range"
-            id="thickness-slider"
-            min="1"
-            max="30"
-            step="1"
-            value="4"
-          />
-          <div class="slider-info">
-            <span id="thickness-value" class="slider-value">4</span>
-            <span class="slider-label">px</span>
-          </div>
-        </div>
-        <div class="control-group">
-          <label class="control-label" for="baseline-thickness-slider">
-            Baseline Thickness
-          </label>
-          <input
-            type="range"
-            id="baseline-thickness-slider"
-            min="1"
-            max="30"
-            step="1"
-            value="4"
-          />
-          <div class="slider-info">
-            <span id="baseline-thickness-value" class="slider-value">4</span>
-            <span class="slider-label">px</span>
-          </div>
-        </div>
+
+        <!-- Baseline Gap -->
         <div class="control-group">
           <label class="control-label" for="baseline-gap-slider">
             Baseline Gap
@@ -121,20 +100,53 @@
           </div>
         </div>
 
-        <div class="control-group">
-          <label class="control-label" for="color-picker">Color</label>
-          <div class="color-picker-row">
-            <input type="color" id="color-picker" value="#ffffff" />
-            <input type="text" id="color-hex-input" class="color-hex-input" value="#ffffff" spellcheck="false" />
-          </div>
-        </div>
-
+        <!-- Fill Toggle -->
         <div class="control-group">
           <label class="toggle-label">
             <input type="checkbox" id="fill-toggle" checked />
             <span class="toggle-text">Fill</span>
           </label>
         </div>
+
+        <!-- Stroke-only controls (visible when fill is off) -->
+        <div class="stroke-controls" id="stroke-controls">
+          <div class="control-group">
+            <label class="control-label" for="thickness-slider">
+              Line Thickness
+            </label>
+            <input
+              type="range"
+              id="thickness-slider"
+              min="1"
+              max="30"
+              step="1"
+              value="4"
+            />
+            <div class="slider-info">
+              <span id="thickness-value" class="slider-value">4</span>
+              <span class="slider-label">px</span>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="baseline-thickness-slider">
+              Baseline Thickness
+            </label>
+            <input
+              type="range"
+              id="baseline-thickness-slider"
+              min="1"
+              max="30"
+              step="1"
+              value="4"
+            />
+            <div class="slider-info">
+              <span id="baseline-thickness-value" class="slider-value">4</span>
+              <span class="slider-label">px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flip Toggle -->
         <div class="control-group">
           <label class="toggle-label">
             <input type="checkbox" id="flip-toggle" checked />
