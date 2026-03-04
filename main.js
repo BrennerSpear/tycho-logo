@@ -2,8 +2,8 @@
 
 const DEFAULTS = {
   exponent: 10,
-  curveHeight: 300,
-  curveWidth: 200,
+  curveHeight: 600,
+  curveWidth: 500,
   strokeWidth: 4,
   strokeColor: '#ffffff',
   numSamples: 64,
