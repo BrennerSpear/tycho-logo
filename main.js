@@ -25,9 +25,17 @@ export const PRESETS = {
 };
 
 /**
- * Sample points along a power-law curve y = t^n,
- * mapped to SVG coordinates.
- * Returns array of {x, y} for the right-side curve.
+ * Sample points along a concave (inward-bowing) power-law curve.
+ * 
+ * The curve goes from the tip (top center) down and outward to the base.
+ * At t=0: point is at the tip (x=0, y=0)
+ * At t=1: point is at the base (x=width, y=height)
+ * 
+ * We use y = height * (1 - (1 - t)^n) which for n>1 drops steeply
+ * near the tip then flattens toward the base — creating an inward
+ * bow (concave, like a slide/ski jump). n=1 is linear.
+ * 
+ * x is linear in t so the horizontal spread is uniform.
  */
 export function samplePowerLawCurve(n, width, height, numSamples) {
   const clamped = Math.max(1, n);
@@ -35,7 +43,8 @@ export function samplePowerLawCurve(n, width, height, numSamples) {
   for (let i = 0; i <= numSamples; i++) {
     const t = i / numSamples;
     const x = t * width;
-    const y = Math.pow(t, clamped) * height;
+    // Concave curve: drops fast from tip, flattens toward base
+    const y = height * (1 - Math.pow(1 - t, clamped));
     points.push({ x, y });
   }
   return points;

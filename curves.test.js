@@ -21,12 +21,12 @@ describe('samplePowerLawCurve', () => {
     expect(last.y).toBeCloseTo(300);
   });
 
-  it('applies power-law correctly for n=2 (parabola)', () => {
+  it('applies power-law correctly for n=2 (concave curve)', () => {
     const points = samplePowerLawCurve(2, 100, 100, 10);
-    // At t=0.5: x=50, y=0.5^2 * 100 = 25
+    // At t=0.5: x=50, y=100*(1 - (1-0.5)^2) = 100*(1-0.25) = 75
     const midPoint = points[5];
     expect(midPoint.x).toBeCloseTo(50);
-    expect(midPoint.y).toBeCloseTo(25);
+    expect(midPoint.y).toBeCloseTo(75);
   });
 
   it('applies power-law correctly for n=1 (linear)', () => {
@@ -37,12 +37,12 @@ describe('samplePowerLawCurve', () => {
     }
   });
 
-  it('applies power-law correctly for n=3', () => {
+  it('applies power-law correctly for n=3 (concave curve)', () => {
     const points = samplePowerLawCurve(3, 100, 100, 10);
-    // At t=0.5: y = 0.5^3 * 100 = 12.5
+    // At t=0.5: y = 100*(1 - (1-0.5)^3) = 100*(1-0.125) = 87.5
     const midPoint = points[5];
     expect(midPoint.x).toBeCloseTo(50);
-    expect(midPoint.y).toBeCloseTo(12.5);
+    expect(midPoint.y).toBeCloseTo(87.5);
   });
 });
 
@@ -1305,7 +1305,8 @@ describe('concave curve enforcement', () => {
     const points = samplePowerLawCurve(2, 100, 100, 10);
     const midPoint = points[5];
     expect(midPoint.x).toBeCloseTo(50);
-    expect(midPoint.y).toBeCloseTo(25);
+    // Concave: y = 100*(1 - 0.5^2) = 75
+    expect(midPoint.y).toBeCloseTo(75);
   });
 
   it('all presets have exponent >= 1', () => {
