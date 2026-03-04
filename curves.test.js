@@ -1274,3 +1274,53 @@ describe('initExponentSlider reset button', () => {
     expect(label.textContent).toBe('parabola');
   });
 });
+
+describe('concave curve enforcement', () => {
+  it('samplePowerLawCurve clamps exponent below 1 to 1 (linear)', () => {
+    const linearPoints = samplePowerLawCurve(1, 100, 100, 10);
+    const clampedPoints = samplePowerLawCurve(0.5, 100, 100, 10);
+    for (let i = 0; i < linearPoints.length; i++) {
+      expect(clampedPoints[i].x).toBeCloseTo(linearPoints[i].x);
+      expect(clampedPoints[i].y).toBeCloseTo(linearPoints[i].y);
+    }
+  });
+
+  it('samplePowerLawCurve clamps negative exponent to 1', () => {
+    const linearPoints = samplePowerLawCurve(1, 100, 100, 10);
+    const clampedPoints = samplePowerLawCurve(-2, 100, 100, 10);
+    for (let i = 0; i < linearPoints.length; i++) {
+      expect(clampedPoints[i].x).toBeCloseTo(linearPoints[i].x);
+      expect(clampedPoints[i].y).toBeCloseTo(linearPoints[i].y);
+    }
+  });
+
+  it('samplePowerLawCurve allows exponent of exactly 1', () => {
+    const points = samplePowerLawCurve(1, 100, 100, 10);
+    for (const p of points) {
+      expect(p.y).toBeCloseTo(p.x);
+    }
+  });
+
+  it('samplePowerLawCurve allows exponent greater than 1', () => {
+    const points = samplePowerLawCurve(2, 100, 100, 10);
+    const midPoint = points[5];
+    expect(midPoint.x).toBeCloseTo(50);
+    expect(midPoint.y).toBeCloseTo(25);
+  });
+
+  it('all presets have exponent >= 1', () => {
+    for (const [name, preset] of Object.entries(PRESETS)) {
+      expect(preset.exponent).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('exponent slider min is 1 in HTML', () => {
+    const slider = document.getElementById('exponent-slider');
+    expect(slider.getAttribute('min')).toBe('1');
+  });
+
+  it('exponent slider label says Curve Steepness', () => {
+    const label = document.querySelector('label[for="exponent-slider"]');
+    expect(label.textContent.trim()).toBe('Curve Steepness (n)');
+  });
+});

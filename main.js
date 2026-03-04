@@ -30,11 +30,12 @@ export const PRESETS = {
  * Returns array of {x, y} for the right-side curve.
  */
 export function samplePowerLawCurve(n, width, height, numSamples) {
+  const clamped = Math.max(1, n);
   const points = [];
   for (let i = 0; i <= numSamples; i++) {
     const t = i / numSamples;
     const x = t * width;
-    const y = Math.pow(t, n) * height;
+    const y = Math.pow(t, clamped) * height;
     points.push({ x, y });
   }
   return points;
