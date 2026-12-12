@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'fs';
-import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider, buildExportSVG, PRESETS, animateSlider } from './main.js';
+import { samplePowerLawCurve, buildCurvePathD, buildFilledPathD, renderCurves, renderBaseline, getExponentLabel, initExponentSlider, buildExportSVG } from './main.js';
 
 describe('samplePowerLawCurve', () => {
   it('returns numSamples + 1 points', () => {
@@ -122,8 +122,8 @@ describe('renderCurves (DOM)', () => {
     }
   });
 
-  it('both paths start at the same tip point', () => {
-    renderCurves({ filled: false, flipped: false });
+  it('both paths start at the same tip point when the gap is zero', () => {
+    renderCurves({ gapOffset: 0, filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
     const d0 = paths[0].getAttribute('d');
     const d1 = paths[1].getAttribute('d');
@@ -184,26 +184,23 @@ describe('renderCurves (DOM)', () => {
     const line = document.querySelector('#logo-group line');
     const x1 = Number(line.getAttribute('x1'));
     const x2 = Number(line.getAttribute('x2'));
-    // centered at 400, curveWidth=200: x1=200, x2=600
-    expect(x1).toBe(200);
-    expect(x2).toBe(600);
+    expect(x1).toBe(400 - 500 - 8);
+    expect(x2).toBe(400 + 500 + 8);
   });
 
   it('baseline sits below curves by baselineGap', () => {
     renderCurves({ baselineGap: 30, filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const baselineY = Number(line.getAttribute('y1'));
-    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 30
-    // baselineY = 250 + 300 + 30 = 580
-    expect(baselineY).toBe(580);
+    // The 600-unit curve is centered in an 800-unit viewBox.
+    expect(baselineY).toBe(100 + 600 + 30);
   });
 
   it('default baselineGap is 20', () => {
     renderCurves({ filled: false, flipped: false });
     const line = document.querySelector('#logo-group line');
     const baselineY = Number(line.getAttribute('y1'));
-    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 20
-    expect(baselineY).toBe(570);
+    expect(baselineY).toBe(700 + 20);
   });
 
   it('baseline has round linecap by default', () => {
@@ -275,14 +272,28 @@ describe('initExponentSlider', () => {
     global.document = win.document;
   });
 
-  it('sets initial value display to 2.00', () => {
-    initExponentSlider();
-    const display = document.getElementById('exponent-input');
-    expect(display.value).toBe('2.00');
+  it('exponent slider min is 1 in HTML', () => {
+    const slider = document.getElementById('exponent-slider');
+    expect(slider.getAttribute('min')).toBe('1');
   });
 
-  it('sets initial label to parabola', () => {
+  it('exponent slider label says Curve Steepness', () => {
+    const label = document.querySelector('label[for="exponent-slider"]');
+    expect(label.textContent.trim()).toBe('Curve Steepness (n)');
+  });
+
+  it('sets initial value display to 10.00', () => {
     initExponentSlider();
+    const display = document.getElementById('exponent-input');
+    expect(display.value).toBe('10.00');
+    expect(document.querySelector('#equation-display sup').textContent).toBe('10');
+  });
+
+  it('shows the parabola label for exponent 2', () => {
+    initExponentSlider();
+    const slider = document.getElementById('exponent-slider');
+    slider.value = '2';
+    slider.dispatchEvent(new win.Event('input'));
     const label = document.getElementById('exponent-label');
     expect(label.textContent).toBe('parabola');
   });
@@ -313,10 +324,11 @@ describe('initExponentSlider', () => {
     expect(label.textContent).toBe('');
   });
 
-  it('clicking a mark sets the slider value', () => {
+  it('entering the golden ratio updates the slider and label', () => {
     initExponentSlider();
-    const mark = document.querySelector('.slider-mark[data-value="1.618"]');
-    mark.click();
+    const input = document.getElementById('exponent-input');
+    input.value = '1.618';
+    input.dispatchEvent(new win.Event('input'));
 
     const slider = document.getElementById('exponent-slider');
     expect(slider.value).toBe('1.618');
@@ -353,10 +365,10 @@ describe('initExponentSlider', () => {
     expect(Math.abs(tip0 - tip1)).toBeCloseTo(100);
   });
 
-  it('gap slider initial value is 0', () => {
+  it('gap slider initial value is 8', () => {
     initExponentSlider();
     const display = document.getElementById('gap-value');
-    expect(display.textContent).toBe('0');
+    expect(display.textContent).toBe('8');
   });
 
   it('baseline gap slider updates value display', () => {
@@ -387,8 +399,7 @@ describe('initExponentSlider', () => {
 
     const line = document.querySelector('#logo-group line');
     const baselineY = Number(line.getAttribute('y1'));
-    // cy = (800 - 300) / 2 = 250, curveHeight = 300, gap = 50
-    expect(baselineY).toBe(600);
+    expect(baselineY).toBe(700 + 50);
   });
 
   it('thickness slider updates value display', () => {
@@ -460,33 +471,6 @@ describe('initExponentSlider', () => {
     }
   });
 
-  it('linecap button click changes stroke-linecap', () => {
-    initExponentSlider();
-    // Switch to outline mode (filled is default)
-    const fillTgl = document.getElementById('fill-toggle');
-    fillTgl.checked = false;
-    fillTgl.dispatchEvent(new win.Event('change'));
-    const buttBtn = document.querySelector('.linecap-btn[data-value="butt"]');
-    buttBtn.click();
-
-    const paths = document.querySelectorAll('#logo-group path');
-    for (const path of paths) {
-      expect(path.getAttribute('stroke-linecap')).toBe('butt');
-    }
-    const line = document.querySelector('#logo-group line');
-    expect(line.getAttribute('stroke-linecap')).toBe('butt');
-  });
-
-  it('linecap button click toggles active class', () => {
-    initExponentSlider();
-    const squareBtn = document.querySelector('.linecap-btn[data-value="square"]');
-    squareBtn.click();
-
-    expect(squareBtn.classList.contains('active')).toBe(true);
-    const roundBtn = document.querySelector('.linecap-btn[data-value="round"]');
-    expect(roundBtn.classList.contains('active')).toBe(false);
-  });
-
   it('default linecap is round', () => {
     initExponentSlider();
     // Switch to outline mode (filled is default)
@@ -500,13 +484,15 @@ describe('initExponentSlider', () => {
     }
   });
 
-  it('activates the correct mark button', () => {
+  it('shows stroke controls only in outline mode', () => {
     initExponentSlider();
-    const mark2 = document.querySelector('.slider-mark[data-value="2"]');
-    expect(mark2.classList.contains('active')).toBe(true);
-
-    const markPhi = document.querySelector('.slider-mark[data-value="1.618"]');
-    expect(markPhi.classList.contains('active')).toBe(false);
+    const controls = document.getElementById('stroke-controls');
+    const fill = document.getElementById('fill-toggle');
+    expect(controls.classList.contains('visible')).toBe(false);
+    fill.click();
+    expect(controls.classList.contains('visible')).toBe(true);
+    fill.click();
+    expect(controls.classList.contains('visible')).toBe(false);
   });
 });
 
@@ -571,194 +557,15 @@ describe('renderCurves with gapOffset', () => {
     const line = document.querySelector('#logo-group line');
     const x1 = Number(line.getAttribute('x1'));
     const x2 = Number(line.getAttribute('x2'));
-    // Default curveWidth=200, center=400: x1=400-200-25=175, x2=400+200+25=625
-    expect(x1).toBe(175);
-    expect(x2).toBe(625);
+    expect(x1).toBe(400 - 500 - 25);
+    expect(x2).toBe(400 + 500 + 25);
   });
 
-  it('default gapOffset is 0 (no gap)', () => {
+  it('offsets both tips by 8 from the center by default', () => {
     renderCurves({ filled: false, flipped: false });
     const paths = document.querySelectorAll('#logo-group path');
-    const d0 = paths[0].getAttribute('d');
-    const d1 = paths[1].getAttribute('d');
-    const tip0 = d0.match(/^M (\S+)/)[1];
-    const tip1 = d1.match(/^M (\S+)/)[1];
-    expect(tip0).toBe(tip1);
-  });
-});
-
-describe('renderCurves with heightCutoff', () => {
-  beforeEach(() => {
-    const html = readFileSync('index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'http://localhost' });
-    global.document = dom.window.document;
-  });
-
-  it('creates a clipPath element in the SVG', () => {
-    renderCurves({ filled: false, flipped: false });
-    const clip = document.querySelector('#height-cutoff-clip');
-    expect(clip).not.toBeNull();
-    expect(clip.tagName.toLowerCase()).toBe('clippath');
-  });
-
-  it('sets clip-path attribute on logo-group', () => {
-    renderCurves({ filled: false, flipped: false });
-    const group = document.getElementById('logo-group');
-    expect(group.getAttribute('clip-path')).toBe('url(#height-cutoff-clip)');
-  });
-
-  it('clipPath rect top is at curveBottom - heightCutoff', () => {
-    renderCurves({ heightCutoff: 200, filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cy = (800 - 300) / 2 = 250, curveBottom = 250 + 300 = 550
-    // clipTop = 550 - 200 = 350
-    expect(rect.getAttribute('y')).toBe('350');
-  });
-
-  it('default heightCutoff shows full curve (clipTop = cy)', () => {
-    renderCurves({ filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 300 = 250
-    expect(rect.getAttribute('y')).toBe('250');
-  });
-
-  it('clipPath rect width matches widthCutoff * 2', () => {
-    renderCurves({ filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // default widthCutoff=200, so width = 400
-    expect(rect.getAttribute('width')).toBe('400');
-  });
-
-  it('clipPath rect height covers curves plus baseline', () => {
-    renderCurves({ heightCutoff: 150, baselineGap: 20, baselineThickness: 4, filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // height = heightCutoff + baselineGap + baselineThickness = 150 + 20 + 4 = 174
-    expect(rect.getAttribute('height')).toBe('174');
-  });
-
-  it('removes previous clipPath on re-render', () => {
-    renderCurves({ filled: false, flipped: false });
-    renderCurves({ filled: false, flipped: false });
-    const clips = document.querySelectorAll('#height-cutoff-clip');
-    expect(clips).toHaveLength(1);
-  });
-});
-
-describe('initExponentSlider heightCutoff', () => {
-  let win;
-
-  beforeEach(() => {
-    const html = readFileSync('index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'http://localhost' });
-    win = dom.window;
-    global.document = win.document;
-  });
-
-  it('height cutoff slider initial value is 300', () => {
-    initExponentSlider();
-    const display = document.getElementById('height-cutoff-value');
-    expect(display.textContent).toBe('300');
-  });
-
-  it('height cutoff slider updates value display', () => {
-    initExponentSlider();
-    const slider = document.getElementById('height-cutoff-slider');
-    slider.value = '150';
-    slider.dispatchEvent(new win.Event('input'));
-    const display = document.getElementById('height-cutoff-value');
-    expect(display.textContent).toBe('150');
-  });
-
-  it('height cutoff slider changes clipPath rect position', () => {
-    initExponentSlider();
-    const slider = document.getElementById('height-cutoff-slider');
-    slider.value = '200';
-    slider.dispatchEvent(new win.Event('input'));
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cy = (800 - 300) / 2 = 250, curveBottom = 550, clipTop = 550 - 200 = 350
-    expect(rect.getAttribute('y')).toBe('350');
-  });
-});
-
-describe('renderCurves with widthCutoff', () => {
-  beforeEach(() => {
-    const html = readFileSync('index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'http://localhost' });
-    global.document = dom.window.document;
-  });
-
-  it('clipPath rect x is centered based on widthCutoff', () => {
-    renderCurves({ widthCutoff: 150, filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cx = 400, clipLeft = 400 - 150 = 250
-    expect(rect.getAttribute('x')).toBe('250');
-  });
-
-  it('clipPath rect width is widthCutoff * 2', () => {
-    renderCurves({ widthCutoff: 150, filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    expect(rect.getAttribute('width')).toBe('300');
-  });
-
-  it('default widthCutoff is 200', () => {
-    renderCurves({ filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cx = 400, clipLeft = 400 - 200 = 200
-    expect(rect.getAttribute('x')).toBe('200');
-    expect(rect.getAttribute('width')).toBe('400');
-  });
-
-  it('widthCutoff of 500 gives full spread', () => {
-    renderCurves({ widthCutoff: 500, filled: false, flipped: false });
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cx = 400, clipLeft = 400 - 500 = -100
-    expect(rect.getAttribute('x')).toBe('-100');
-    expect(rect.getAttribute('width')).toBe('1000');
-  });
-});
-
-describe('initExponentSlider widthCutoff', () => {
-  let win;
-
-  beforeEach(() => {
-    const html = readFileSync('index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'http://localhost' });
-    win = dom.window;
-    global.document = win.document;
-  });
-
-  it('width cutoff slider initial value is 200', () => {
-    initExponentSlider();
-    const display = document.getElementById('width-cutoff-value');
-    expect(display.textContent).toBe('200');
-  });
-
-  it('width cutoff slider updates value display', () => {
-    initExponentSlider();
-    const slider = document.getElementById('width-cutoff-slider');
-    slider.value = '100';
-    slider.dispatchEvent(new win.Event('input'));
-    const display = document.getElementById('width-cutoff-value');
-    expect(display.textContent).toBe('100');
-  });
-
-  it('width cutoff slider changes clipPath rect x position', () => {
-    initExponentSlider();
-    const slider = document.getElementById('width-cutoff-slider');
-    slider.value = '150';
-    slider.dispatchEvent(new win.Event('input'));
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    // cx = 400, clipLeft = 400 - 150 = 250
-    expect(rect.getAttribute('x')).toBe('250');
-  });
-
-  it('width cutoff slider changes clipPath rect width', () => {
-    initExponentSlider();
-    const slider = document.getElementById('width-cutoff-slider');
-    slider.value = '150';
-    slider.dispatchEvent(new win.Event('input'));
-    const rect = document.querySelector('#height-cutoff-clip rect');
-    expect(rect.getAttribute('width')).toBe('300');
+    expect(paths[0].getAttribute('d')).toMatch(/^M 408 100 /);
+    expect(paths[1].getAttribute('d')).toMatch(/^M 392 100 /);
   });
 });
 
@@ -1066,11 +873,15 @@ describe('buildExportSVG', () => {
     expect(svg).toContain('<path');
   });
 
-  it('includes clipPath in defs when present', () => {
+  it('exports both complete outline paths without a cutoff mask', () => {
     renderCurves({ filled: false, flipped: false });
     const svg = buildExportSVG();
-    expect(svg).toContain('<defs>');
-    expect(svg).toContain('height-cutoff-clip');
+    expect(svg).not.toMatch(/clipPath|clip-path/);
+    const exported = new JSDOM(svg, { contentType: 'image/svg+xml' }).window.document;
+    const paths = exported.querySelectorAll('path');
+    expect(paths).toHaveLength(2);
+    expect(paths[0].getAttribute('d')).toMatch(/^M 408 100 .*L 908 700$/);
+    expect(paths[1].getAttribute('d')).toMatch(/^M 392 100 .*L -108 700$/);
   });
 
   it('closes with </svg>', () => {
@@ -1115,84 +926,6 @@ describe('renderBaseline', () => {
   });
 });
 
-describe('PRESETS', () => {
-  it('exports a PRESETS object', () => {
-    expect(PRESETS).toBeDefined();
-    expect(typeof PRESETS).toBe('object');
-  });
-
-  it('has Golden Ratio preset with φ exponent', () => {
-    expect(PRESETS['Golden Ratio'].exponent).toBeCloseTo(1.618);
-  });
-
-  it('has Euler preset with e exponent', () => {
-    expect(PRESETS['Euler'].exponent).toBeCloseTo(2.718);
-  });
-
-  it('has Sharp preset with exponent 4', () => {
-    expect(PRESETS['Sharp'].exponent).toBe(4);
-  });
-
-  it('has Soft preset with exponent 1.2', () => {
-    expect(PRESETS['Soft'].exponent).toBe(1.2);
-  });
-});
-
-describe('animateSlider', () => {
-  it('does nothing when delta is negligible', () => {
-    const slider = { value: '2.000' };
-    let called = false;
-    animateSlider(slider, 2.0005, 300, () => { called = true; });
-    expect(called).toBe(false);
-    expect(slider.value).toBe('2.000');
-  });
-});
-
-describe('initExponentSlider preset buttons', () => {
-  let win;
-
-  beforeEach(() => {
-    const html = readFileSync('index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'http://localhost' });
-    win = dom.window;
-    global.document = win.document;
-    // Stub requestAnimationFrame for animation tests
-    global.requestAnimationFrame = (cb) => { cb(performance.now() + 1000); };
-    global.performance = { now: () => Date.now() };
-  });
-
-  it('preset buttons exist in the DOM', () => {
-    const btns = document.querySelectorAll('.preset-btn');
-    expect(btns).toHaveLength(4);
-  });
-
-  it('clicking a preset button sets it as active', () => {
-    initExponentSlider();
-    const btn = document.querySelector('.preset-btn[data-preset="Sharp"]');
-    btn.click();
-    expect(btn.classList.contains('active')).toBe(true);
-  });
-
-  it('clicking a preset deactivates other presets', () => {
-    initExponentSlider();
-    const sharp = document.querySelector('.preset-btn[data-preset="Sharp"]');
-    const soft = document.querySelector('.preset-btn[data-preset="Soft"]');
-    sharp.click();
-    soft.click();
-    expect(sharp.classList.contains('active')).toBe(false);
-    expect(soft.classList.contains('active')).toBe(true);
-  });
-
-  it('clicking a preset updates the exponent slider value', () => {
-    initExponentSlider();
-    const btn = document.querySelector('.preset-btn[data-preset="Sharp"]');
-    btn.click();
-    const slider = document.getElementById('exponent-slider');
-    // After animation completes (our stub runs immediately to end)
-    expect(parseFloat(slider.value)).toBeCloseTo(4, 0);
-  });
-});
-
 describe('initExponentSlider reset button', () => {
   let win;
 
@@ -1217,7 +950,7 @@ describe('initExponentSlider reset button', () => {
     const resetBtn = document.getElementById('reset-btn');
     resetBtn.click();
 
-    expect(slider.value).toBe('2');
+    expect(slider.value).toBe('10');
   });
 
   it('reset restores gap offset to default', () => {
@@ -1227,7 +960,7 @@ describe('initExponentSlider reset button', () => {
     gapSlider.dispatchEvent(new win.Event('input'));
 
     document.getElementById('reset-btn').click();
-    expect(gapSlider.value).toBe('0');
+    expect(gapSlider.value).toBe('8');
   });
 
   it('reset restores thickness to default', () => {
@@ -1260,33 +993,23 @@ describe('initExponentSlider reset button', () => {
     expect(toggle.checked).toBe(true);
   });
 
-  it('reset restores linecap to round', () => {
+  it('reset restores white in both color inputs and the filled path', () => {
     initExponentSlider();
-    const buttBtn = document.querySelector('.linecap-btn[data-value="butt"]');
-    buttBtn.click();
+    const picker = document.getElementById('color-picker');
+    picker.value = '#234567';
+    picker.dispatchEvent(new win.Event('input'));
+    expect(document.getElementById('color-hex-input').value).toBe('#234567');
+    expect(document.querySelector('#logo-group path').getAttribute('fill')).toBe('#234567');
 
     document.getElementById('reset-btn').click();
-
-    const roundBtn = document.querySelector('.linecap-btn[data-value="round"]');
-    expect(roundBtn.classList.contains('active')).toBe(true);
-    expect(buttBtn.classList.contains('active')).toBe(false);
-  });
-
-  it('reset clears preset active state', () => {
-    initExponentSlider();
-    global.requestAnimationFrame = (cb) => { cb(performance.now() + 1000); };
-    global.performance = { now: () => Date.now() };
-
-    const presetBtn = document.querySelector('.preset-btn[data-preset="Sharp"]');
-    presetBtn.click();
-    expect(presetBtn.classList.contains('active')).toBe(true);
-
-    document.getElementById('reset-btn').click();
-    expect(presetBtn.classList.contains('active')).toBe(false);
+    expect(picker.value).toBe('#ffffff');
+    expect(document.getElementById('color-hex-input').value).toBe('#ffffff');
+    expect(document.querySelector('#logo-group path').getAttribute('fill')).toBe('#ffffff');
   });
 
   it('reset renders curves with default values', () => {
     initExponentSlider();
+    const initialPath = document.querySelector('#logo-group path').getAttribute('d');
     const slider = document.getElementById('exponent-slider');
     slider.value = '3.5';
     slider.dispatchEvent(new win.Event('input'));
@@ -1294,9 +1017,9 @@ describe('initExponentSlider reset button', () => {
     document.getElementById('reset-btn').click();
 
     const display = document.getElementById('exponent-input');
-    expect(parseFloat(display.value)).toBeCloseTo(2);
-    const label = document.getElementById('exponent-label');
-    expect(label.textContent).toBe('parabola');
+    expect(display.value).toBe('10.00');
+    expect(document.getElementById('exponent-label').textContent).toBe('');
+    expect(document.querySelector('#logo-group path').getAttribute('d')).toBe(initialPath);
   });
 });
 
@@ -1332,21 +1055,5 @@ describe('concave curve enforcement', () => {
     expect(midPoint.x).toBeCloseTo(50);
     // Concave: y = 100*(1 - 0.5^2) = 75
     expect(midPoint.y).toBeCloseTo(75);
-  });
-
-  it('all presets have exponent >= 1', () => {
-    for (const [name, preset] of Object.entries(PRESETS)) {
-      expect(preset.exponent).toBeGreaterThanOrEqual(1);
-    }
-  });
-
-  it('exponent slider min is 1 in HTML', () => {
-    const slider = document.getElementById('exponent-slider');
-    expect(slider.getAttribute('min')).toBe('1');
-  });
-
-  it('exponent slider label says Curve Steepness', () => {
-    const label = document.querySelector('label[for="exponent-slider"]');
-    expect(label.textContent.trim()).toBe('Curve Steepness (n)');
   });
 });

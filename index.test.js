@@ -50,7 +50,7 @@ describe("index.html scaffold", () => {
     expect(slider).not.toBeNull();
     expect(slider.getAttribute("min")).toBe("0");
     expect(slider.getAttribute("max")).toBe("100");
-    expect(slider.getAttribute("value")).toBe("0");
+    expect(slider.getAttribute("value")).toBe("8");
   });
 
   it("has a gap value display", () => {
@@ -83,23 +83,11 @@ describe("index.html scaffold", () => {
     const display = doc.getElementById("baseline-gap-value");
     expect(display).not.toBeNull();
   });
-  it("has a linecap options group with three buttons", () => {
-    const group = doc.getElementById("linecap-options");
-    expect(group).not.toBeNull();
-    const btns = group.querySelectorAll(".linecap-btn");
-    expect(btns).toHaveLength(3);
-  });
 
-  it("has round as the default active linecap", () => {
-    const active = doc.querySelector(".linecap-btn.active");
-    expect(active).not.toBeNull();
-    expect(active.getAttribute("data-value")).toBe("round");
-  });
-
-  it("linecap buttons have correct data-values", () => {
-    const btns = doc.querySelectorAll(".linecap-btn");
-    const values = [...btns].map((b) => b.getAttribute("data-value"));
-    expect(values).toEqual(["butt", "round", "square"]);
+  it("groups both thickness sliders under the stroke-only controls", () => {
+    const controls = doc.getElementById("stroke-controls");
+    expect(controls.querySelector("#thickness-slider")).not.toBeNull();
+    expect(controls.querySelector("#baseline-thickness-slider")).not.toBeNull();
   });
 
   it("has a fill toggle checkbox", () => {
@@ -131,24 +119,14 @@ describe("index.html scaffold", () => {
     expect(toggle.checked).toBe(true);
   });
 
-  it("has a height cutoff slider with correct range and default", () => {
-    const slider = doc.getElementById("height-cutoff-slider");
-    expect(slider).not.toBeNull();
-    expect(slider.getAttribute("min")).toBe("50");
-    expect(slider.getAttribute("max")).toBe("500");
-    expect(slider.getAttribute("value")).toBe("300");
-  });
-
-  it("has a height cutoff value display", () => {
-    const display = doc.getElementById("height-cutoff-value");
-    expect(display).not.toBeNull();
-  });
-
-  it("has four preset buttons with data-preset attributes", () => {
-    const btns = doc.querySelectorAll(".preset-btn");
-    expect(btns).toHaveLength(4);
-    const presets = [...btns].map((b) => b.getAttribute("data-preset"));
-    expect(presets).toEqual(["Golden Ratio", "Euler", "Sharp", "Soft"]);
+  it("matches the numeric steepness input to the slider range and default", () => {
+    for (const id of ["exponent-slider", "exponent-input"]) {
+      const input = doc.getElementById(id);
+      expect(input.min).toBe("1");
+      expect(input.max).toBe("50");
+      expect(input.step).toBe("0.01");
+      expect(input.value).toBe("10");
+    }
   });
 
   it("has a reset button", () => {
@@ -156,12 +134,6 @@ describe("index.html scaffold", () => {
     expect(btn).not.toBeNull();
     expect(btn.getAttribute("type")).toBe("button");
     expect(btn.textContent).toBe("Reset");
-  });
-
-  it("has a presets label", () => {
-    const labels = doc.querySelectorAll(".control-label");
-    const presetLabel = [...labels].find((l) => l.textContent.trim() === "Presets");
-    expect(presetLabel).not.toBeUndefined();
   });
 });
 
